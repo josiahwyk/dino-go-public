@@ -65,7 +65,7 @@ All 40 dinos now have art (done 2026-10-22).
 - [ ] B3, B5-B7 and A4-A7 are untouched.
 
 ## C. Bigger ideas (from CLAUDE.md, moved here)
-- [ ] **C1. Explore screen** (2026-10-17): before encounters they walk a little avatar around illustrated habitats (forest, swamp, beach, volcano); rustling bushes / footprints trigger a dino matched to that habitat. They liked the feel of a 2.5D pixel RPG (top-down map, wandering, boss fights). No real GPS. Now its own separate game, Dino World (game/world.html), not part of Dino Go. Build plan in small leftover-token steps: OVERWORLD-PLAN.md (2026-10-22).
+- [ ] **C1. Explore screen** (2026-10-17): before encounters they walk a little avatar around illustrated habitats (forest, swamp, beach, volcano); rustling bushes / footprints trigger a dino matched to that habitat. Josiah liked the feel of a 2.5D pixel RPG (top-down map, wandering, boss fights). No real GPS. Now its own separate game, Dino World (game/world.html), not part of Dino Go. Build plan in small leftover-token steps: OVERWORLD-PLAN.md (2026-10-22).
 - [ ] **C2. Evolution** (overlaps B4).
 - [ ] **C3. Raids / boss fights** (overlaps A5).
 - [ ] **C4. Printed track cards** (fill-in-the-blank words).
@@ -75,7 +75,7 @@ All 40 dinos now have art (done 2026-10-22).
 
 ## D. Content and fixes
 - [x] Art for all 40 dinos (standing + attack, published as artifact v17, 2026-10-22).
-- [ ] 15 Therizinosaurus attack pose is front-on (they didn't ask to redo it).
+- [ ] 15 Therizinosaurus attack pose is front-on (Josiah didn't ask to redo it).
 - [ ] Dino facts in SPECIES haven't been checked against a source.
 - [ ] Check on their iPad: Year 2 fraction shapes and cent coins (shipped 2026-10-22, untested on the real device).
 - [ ] Decide whether to add 3/4 (Year 2 names only halves, quarters, eighths, so left out).

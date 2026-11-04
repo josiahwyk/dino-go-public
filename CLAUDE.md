@@ -3,7 +3,7 @@
 Learning game for my kid: Pokémon-Go-style dinosaur catching. Maths battles weaken wild dinos; spelling catches them; a dino book shows stats and facts.
 
 ## Private details stay out of the repo
-This repo is meant to be public. Their age and any other personal details about them live in CLAUDE.local.md (git-ignored, on this computer only). Read it, design for it, but never write their age, name, school or similar into a committed file, commit message or published page.
+This repo is meant to be public. Their age and any other personal details about them live in CLAUDE.local.md (git-ignored, on this computer only). Read it, design for it, but never write their age, name, school or similar into a committed file, commit message or published page. Keep committed text gender-neutral: "my kid", "they", "the player".
 
 ## Files
 No build step: the game is plain files, opened in a browser.
@@ -38,5 +38,5 @@ To add a dino: add it to SPECIES (js/data/species.js), put its 512px .jpg in gam
 - Battles: each round the wild dino winds up a move, they pick one of their 3 moves (easier / their level / harder question), then answers. Right = their dino hits; wrong = the wind-up lands. Every battle takes exactly S.hits right answers. Details, the super meter and fainting are in docs/GAME-RULES.md.
 - Dino facts in SPECIES haven't been checked against a source yet.
 - Later scope: printed track cards (fill-in-the-blank words), NFC, evolution, raids, Cantonese.
-- Idea (2026-10-17): an "explore" screen before encounters, like Pokémon: they walk a little avatar around illustrated habitats (forest, swamp, beach, volcano) and rustling bushes / footprints trigger a dino matched to that habitat. Josiah liked the feel of a 2.5D pixel RPG they saw (top-down map, wandering, boss fights). No real GPS.
+- Idea (2026-10-17): an "explore" screen before encounters, like Pokémon: they walk a little avatar around illustrated habitats (forest, swamp, beach, volcano) and rustling bushes / footprints trigger a dino matched to that habitat. Josiah liked the feel of a 2.5D pixel RPG (top-down map, wandering, boss fights). No real GPS.
 - Test every layout change at iPhone size (about 428x660 visible inside the claude.ai viewer) as well as iPad.
