@@ -2,7 +2,7 @@
 
 A dinosaur-catching learning game I built for my kid. Wild dinos appear, you weaken them in a battle by answering maths questions, then catch them by spelling a word. Caught dinos go into a dino book with stats and facts, and they level up the more you play.
 
-**[Play Dino Go](https://claude.ai/artifact/Te5KgkGw2tJm9iyCkh8PDM)** in the browser on an iPad, phone or computer. No ads, no build step, and no account needed to play.
+**[Play Dino Go](https://josiahlau.com/dino-go)** in the browser on an iPad, phone or computer. No ads, no build step, and no account needed to play.
 
 **Status: simple but complete.** Dino Go does what I set out to build, so I'm not planning big new features, though I'll still fix bugs. Next, I'm working on bringing it into a small collection of learning games.
 
