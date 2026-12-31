@@ -607,8 +607,7 @@ async function knockout() {
 }
 
 /* ---------- Level-up celebration ---------- */
-function confetti() {
-  const box = $("conf");
+function confetti(box = $("conf")) {
   box.innerHTML = "";
   for (let i = 0; i < 40; i++) {
     const d = document.createElement("i");

@@ -132,6 +132,8 @@ const DRAW = {
   "s-home": () => drawHome(),
   "s-pick": () => drawPick(),
   "s-book": () => drawBook(),
+  "s-catch": () => drawCatch(),
+  "s-caught": () => drawCaught(),
   "s-dino": () => drawDino(),
   "s-battle": () => drawBattle(),
 }; // screens with their own valley scenery

@@ -68,24 +68,38 @@
     </div>
   </section>
 
-  <section id="s-catch" class="screen" hidden>
-    <div class="topbar"><button class="icon-btn" data-home aria-label="Home">🏠</button><h2 class="headline" id="c-title" style="flex:1"></h2><span style="width:60px"></span></div>
-    <div class="catch-stage" id="c-stage">
-      <div class="art flip" id="c-art"></div>
-      <div class="egg" id="egg"><b></b></div>
+  <section id="s-catch" class="screen valley vs" hidden>
+    <div class="stage" id="c-stage">
+      <div class="v-layer v-scene" aria-hidden="true"></div>
+      <div id="c-wild"></div>
+      <div class="egg" id="egg" aria-hidden="true"></div>
+      <div class="v-layer front v-front" aria-hidden="true"></div>
+      <div class="hud">
+        <button class="v-round" data-home data-ic="home" aria-label="Home"></button>
+        <h2 class="v-panel title" id="c-title"></h2>
+      </div>
     </div>
-    <div class="row"><button class="listen" id="c-say">🔊 Hear the word</button></div>
-    <div class="slots" id="slots"></div>
-    <div class="tiles" id="tiles"></div>
+    <div class="dock spell">
+      <button class="v-round say" id="c-say" data-ic="say" aria-label="Hear the word again"></button>
+      <div class="v-panel slots" id="slots"></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
   </section>
 
-  <section id="s-caught" class="screen" hidden>
-    <div class="center">
-      <h2 id="k-title"></h2>
-      <div class="caught-art"><span class="ribbon" id="k-new" hidden>New!</span><div class="art" id="k-art"></div></div>
-      <span class="pill" id="k-type"></span>
-      <p class="fact" id="k-fact"></p>
-      <div class="row"><button class="big" id="k-again">Find another!</button><button class="big green small" id="k-book">My dinos</button></div>
+  <section id="s-caught" class="screen valley vs" hidden>
+    <div class="stage" id="k-stage">
+      <div class="v-layer v-scene" aria-hidden="true"></div>
+      <div class="rays" aria-hidden="true"></div>
+      <div id="k-dino"></div>
+      <div class="v-layer front v-front" aria-hidden="true"></div>
+      <div class="conf" id="k-conf" aria-hidden="true"></div>
+      <h2 class="logo big-say" id="k-title"></h2>
+    </div>
+    <div class="dock" id="k-dock">
+      <p class="v-panel fact1" id="k-fact"></p>
+      <button class="v-round say" id="k-say" data-ic="say" aria-label="Say it again"></button>
+      <button class="v-btn go" id="k-again"><i data-ic="find"></i>Find another!</button>
+      <button class="v-btn" id="k-book"><i data-ic="move1"></i><span>My dinos</span></button>
     </div>
   </section>
 
