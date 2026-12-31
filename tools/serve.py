@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Serves the game on the home Wi-Fi so it can be tried on an iPad: python3 tools/serve.py [folder] [port]
 
-Browsers are told never to keep old copies, so a reload always shows the newest version.
+Browsers are told never to keep old copies. The page also asks for each script and style by a name that
+changes when the file does (style.css?v=...), so a copy a browser kept from before can't get mixed in.
 /try fills an EMPTY save at this address with some made-up dinosaurs (never one that has any), then opens the game.
 """
 import functools
 import http.server
 import pathlib
+import re
 import sys
 
 FOLDER = sys.argv[1] if len(sys.argv) > 1 else str(pathlib.Path(__file__).parent.parent / "game")
@@ -23,19 +25,37 @@ location.replace("/");
 </script>"""
 
 
+def fresh_index():
+    folder = pathlib.Path(FOLDER)
+
+    def stamp(m):
+        file = folder / m[2]
+        return f'{m[1]}{m[2]}?v={file.stat().st_mtime_ns}"' if file.exists() else m[0]
+
+    html = (folder / "index.html").read_text(encoding="utf-8")
+    return re.sub(r'((?:src|href)=")([^":?]+\.(?:js|css))"', stamp, html).encode()
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
     def do_GET(self):
-        if self.path.split("?")[0] != "/try":
-            return super().do_GET()
+        path = self.path.split("?")[0]
+        if path == "/try":
+            self.page(TRY)
+        elif path in ("/", "/index.html"):
+            self.page(fresh_index())
+        else:
+            super().do_GET()
+
+    def page(self, body):
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(TRY)))
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(TRY)
+        self.wfile.write(body)
 
 
 if __name__ == "__main__":
