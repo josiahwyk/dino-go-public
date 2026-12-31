@@ -44,6 +44,7 @@ Published as a claude.ai artifact (opened on their iPad): https://claude.ai/arti
 Publish game/index.html as the page with style.css, valley.css, screens.css and every js/ file in `files` (same paths), plus any changed dino art. The js/kiki/ files only need sending when they change (they are about 46 MB); if the model changes, bump `version` in kiki-manifest.json so devices fetch it again. Run the tests first.
 The redesign went live 2027-01-01 as version 1798734422-fc3d. The version before it, to go back to, is 1794414027-d632 (same game files as commit 735dee9). Republishing never touches the cloud save, but back it up (read only) first and compare after.
 On a home screen, claude.ai sets the name (the artifact's title) and the icon (from its own set, no dinosaur). The page can't change them.
+Link previews (WhatsApp and so on) show game/thumb.png (1200x630, named by the artifact-thumbnail tag in index.html) and the artifact's title. claude.ai repeats the title as the description and ignores the page's description tag. Don't call the game "free" (Josiah, 2027-01-01).
 To add a dino: add it to SPECIES (js/data/species.js), put its 512px .jpg in game/dinos/, run `python3 tools/cutout.py game/dinos/NN_name.jpg`, make the attack pose, run the tests (they check both .webp files exist), and publish the new .webp files with the page.
 
 ## Gotchas
