@@ -46,6 +46,7 @@ To add a dino: add it to SPECIES (js/data/species.js), put its 512px .jpg in gam
 
 ## Gotchas
 - Never name a class "big": .big is the orange button style (a "cubes big" class turned the ones into an orange pad in v27).
+- Hits must stay smooth and clean: pictures.js gets each attack picture ready (decoded) before the hit and keeps it, and effects in sound.js are notes, never random noise (it sounded like static). Cut-off speech fades out. See DECISIONS.md, "Hits: smoothness and sound".
 - Any new question generator needs a hint ({html,say}, the answering step shown as "?"), and anything with tens or things to count follows the picture rules in docs/GAME-RULES.md (rows of 5, hidden running-count labels, checked at worst case on a phone).
 - Skill keys use the generator name (index for unnamed level 1-3 lambdas), so keep QUESTIONS order stable.
 - New save settings go in defaultSave()/normalizeSave() (js/state.js). New per-dino fields also need mergeSaves (js/cloud.js), which only keeps xp/wins/caught/t.
