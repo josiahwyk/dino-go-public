@@ -60,27 +60,48 @@ function startEncounter(chosen) {
     startBattle(owned[0], intro);
     return;
   }
-  $("p-title").textContent = `${E.rematch ? "Rematch! " : ""}A wild ${wild.name}! Who will battle?`;
-  const g = $("pick-grid");
+  $("p-title").textContent = `${E.rematch ? "Rematch! " : ""}A wild ${wild.name}!`;
+  const g = $("pick-grid"),
+    st = $("p-wild");
+  st.innerHTML = "";
+  const w = makeSpot(wild);
+  w.querySelector(".art").classList.add("flip");
+  st.append(w);
   g.innerHTML = "";
   owned
     .sort((a, b) => lvl(S.owned[b]) - lvl(S.owned[a]))
     .forEach((id) => {
-      const sp = BY[id],
-        o = S.owned[id],
-        b = document.createElement("button"),
-        a = document.createElement("div");
-      a.className = "art";
-      art(a, sp);
-      decorate(a, id);
-      b.append(a);
-      b.insertAdjacentHTML(
-        "beforeend",
-        `<span>${fullName(sp, o)}</span><small>Level ${lvl(o)} · ${slotsOf(o).length} ${slotsOf(o).length === 1 ? "move" : "moves"}</small>`,
-      );
+      const b = makeCell(BY[id], true);
       b.onclick = () => startBattle(id, "");
       g.appendChild(b);
     });
   show("s-pick");
+  $("p-pen").scrollTop = 0;
+  hopIn(w.querySelector(".art"), 1);
   say(intro);
+  AGAIN = `${intro} Who will battle? Tap one of your dinos!`;
 }
+function drawPick() {
+  const st = $("p-stage"),
+    W = st.clientWidth,
+    H = st.clientHeight,
+    phone = W < 600,
+    top = phone ? 84 : W < 1000 ? 112 : 36;
+  standSpot(
+    $("p-wild").firstElementChild,
+    E.wild.id,
+    W * (phone ? 0.5 : W < 1000 ? 0.6 : 0.74),
+    H - 12,
+    W * 0.5,
+    H - top - 12,
+  );
+  dress(st, H - Math.min(56, H * 0.22));
+  $("s-pick").style.setProperty("--pen", VALLEY[SC.k].ground[0]);
+  $("s-pick").style.setProperty("--ground", VALLEY[SC.k].shadow);
+  const pen = $("pick-grid"),
+    cw = pen.clientWidth,
+    cols = Math.max(3, Math.floor(cw / 200)),
+    w = Math.floor(cw / cols);
+  fitCells([...pen.children], w, phone ? w * 1.08 : Math.min(230, w * 1.05));
+}
+$("p-say").onclick = () => say(AGAIN);

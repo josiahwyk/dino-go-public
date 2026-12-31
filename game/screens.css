@@ -161,6 +161,107 @@
   scale: 0.94;
 }
 
+/* ---------- Rows of dinosaurs (choosing one, and My dinos) ---------- */
+.vs .title {
+  grid-column: 2 / -1;
+  justify-self: start;
+  align-self: center;
+  max-width: 100%;
+  padding: 6px 26px 9px;
+  font: 700 30px/1.25 var(--body);
+}
+.pen {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--pen);
+  padding: 0 max(18px, env(safe-area-inset-right, 0px)) 20px max(18px, env(safe-area-inset-left, 0px));
+}
+.cells {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cell {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v-ink);
+  transition: transform 0.09s;
+}
+.cell:active {
+  box-shadow: none;
+}
+.plate2 {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 6px;
+  translate: -50% 0;
+  width: max-content;
+  min-width: 56px;
+  max-width: calc(100% - 10px);
+  padding: 3px 12px 5px;
+  overflow: hidden;
+  border: 4px solid var(--v-ink);
+  border-radius: 16px;
+  background: var(--v-cream);
+  font: 700 21px/1.3 var(--body);
+  white-space: nowrap;
+}
+.cell.shadow .plate2 {
+  background: #ffffff80;
+}
+.cell.shadow .art img {
+  animation: none;
+  filter: brightness(0) opacity(0.72);
+}
+.cell .art > img {
+  will-change: auto;
+}
+.lvstar {
+  position: absolute;
+  z-index: 7;
+  right: 2px;
+  bottom: 34px;
+  width: 50px;
+  height: 50px;
+  --f: var(--v-sun);
+}
+.lvstar .ic {
+  overflow: visible;
+}
+.lvstar b {
+  position: absolute;
+  inset: 3px 0 0;
+  display: grid;
+  place-items: center;
+  font: 400 19px/1 var(--v-display);
+}
+#s-pick .stage {
+  flex: 0 0 36%;
+  border-bottom: 5px solid var(--v-ink);
+}
+#s-pick .cells {
+  padding-top: 14px;
+}
+.vs .dock.bar {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.dock.bar .ask1 {
+  flex: 1;
+  margin: 0;
+  padding: 14px 24px 18px;
+  text-align: center;
+  font: 400 46px/1.15 var(--v-display);
+}
+
 @media (max-aspect-ratio: 1/1) {
   #h-dock {
     grid-template: 128px var(--say) / var(--say) minmax(0, 1fr);
@@ -207,6 +308,37 @@
     padding: 1px 16px 3px;
     font-size: 20px;
   }
+  .vs .title {
+    font-size: 19px;
+    padding: 4px 14px 6px;
+  }
+  .pen {
+    padding-inline: 8px;
+  }
+  .plate2 {
+    border-width: 3px;
+    border-radius: 11px;
+    padding: 1px 7px 2px;
+    bottom: 5px;
+  }
+  .lvstar {
+    width: 38px;
+    height: 38px;
+    bottom: 24px;
+  }
+  .lvstar b {
+    font-size: 14px;
+  }
+  #s-pick .stage {
+    flex-basis: 34%;
+  }
+  .vs .dock.bar {
+    gap: 12px;
+  }
+  .dock.bar .ask1 {
+    padding: 8px 10px 11px;
+    font-size: 30px;
+  }
   .gear {
     width: 64px;
     height: 64px;
@@ -219,7 +351,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vs .mystery .qm {
+  .vs .mystery .qm,
+  .cell .art > img {
     animation: none;
   }
 }

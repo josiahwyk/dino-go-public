@@ -150,7 +150,8 @@ const sprite = (body, x, y, k, cls, style = "") =>
 
 let SKY = 0;
 // W, H: the stage. hy: where the ground starts. R: the scene's own dice, so a resize draws the same picture.
-function valleyHtml(k, W, H, hy, R) {
+// ledges: more ground lower down, for a tall page with rows of dinosaurs (My dinos).
+function valleyHtml(k, W, H, hy, R, ledges = []) {
   const s = VALLEY[k],
     u = Math.max(0.5, Math.min(1.15, W / 1000, H / 430)),
     sw = Math.max(3, 5 * u),
@@ -211,6 +212,7 @@ function valleyHtml(k, W, H, hy, R) {
     b += hill(hy + 4 * u, 6 * u, 4, s.mid);
   } else b += hill(hy - 26 * u, 13 * u, 4, s.mid);
   b += hill(hy + 14 * u, 7 * u, 3, s.ground);
+  ledges.forEach((y, i) => (b += hill(y, 7 * u, 3, [i % 2 ? s.ground[0] : s.ledge || s.mark, s.ground[1]])));
   for (let i = 0; i < 5; i++)
     b += `<path d="M${f((W * (i + r(0.1, 0.5))) / 5)} ${f(hy + (H - hy) * (i % 3 ? 0.36 : 0.62))}q${f(45 * u)} ${f(12 * u)} ${f(95 * u)} ${f(3 * u)}" stroke="${s.mark}" stroke-width="${f(sw * 1.3)}" stroke-linecap="round" fill="none"/>`;
   let out = `<svg class="v-back" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${b}</svg>`;
@@ -288,6 +290,41 @@ function makeSpot(sp, tag = "div") {
   art(a, sp);
   s.append(a);
   return s;
+}
+// One dinosaur in a row: it stands on the ground with its name under it. One they haven't caught is a shadow.
+function makeCell(sp, caught) {
+  const o = S.owned[sp.id],
+    b = document.createElement("button"),
+    s = makeSpot(sp);
+  b.className = "cell v-card" + (caught ? "" : " shadow");
+  b.dataset.id = sp.id;
+  if (caught) {
+    decorate(s.querySelector(".art"), sp.id, false);
+    b.append(s);
+    b.insertAdjacentHTML("beforeend", `${lvStar(o)}<span class="plate2">${nameHtml(sp, o)}</span>`);
+  } else {
+    s.querySelectorAll("img").forEach((im) => (im.alt = ""));
+    b.append(s);
+    b.insertAdjacentHTML("beforeend", '<span class="plate2">?</span>');
+    b.setAttribute("aria-label", "Not caught yet");
+  }
+  return b;
+}
+const lvStar = (o) =>
+  `<span class="lvstar" role="img" aria-label="Level ${lvl(o)}">${icon("star")}<b>${lvl(o)}</b></span>`;
+// Sizes a row of cells: every dinosaur as big as its place allows, every name small enough to fit.
+function fitCells(cells, w, h) {
+  const big = innerWidth > 700,
+    foot = big ? 52 : 40;
+  cells.forEach((c) => {
+    c.style.width = w + "px";
+    c.style.height = h + "px";
+    stand(c.querySelector(".art"), c.dataset.id, w / 2, h - foot - 8, w * 0.84, h - foot - 20);
+    const p = c.querySelector(".plate2"),
+      t = p.querySelector(".ttl");
+    if (t) t.remove(); // "Mighty" and so on: on the dinosaur's own page there is room for it
+    fitText(p, big ? 21 : 15, 9);
+  });
 }
 const standSpot = (s, id, ...at) => stand(s.querySelector(".art"), id, ...at);
 const lapOf = (dock) => parseFloat(getComputedStyle(dock).getPropertyValue("--lap")) || 0;

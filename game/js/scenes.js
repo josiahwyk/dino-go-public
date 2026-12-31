@@ -128,7 +128,7 @@ function horizon(H, u) {
   const y = !$("s-catch").hidden ? feet("#c-stage") - u * 9 : H * 0.6;
   return Math.min(H * 0.8, Math.max(H * 0.3, y || H * 0.6));
 }
-const DRAW = { "s-home": () => drawHome(), "s-battle": () => drawBattle() }; // screens with their own valley scenery
+const DRAW = { "s-home": () => drawHome(), "s-pick": () => drawPick(), "s-battle": () => drawBattle() }; // screens with their own valley scenery
 function drawScene() {
   const el = $("scene"),
     now = Object.keys(DRAW).find((id) => !$(id).hidden),
