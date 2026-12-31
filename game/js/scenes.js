@@ -119,22 +119,19 @@ function seeded(s) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-// Where the ground starts: just above their dino's feet in a battle, under the egg and wild dino when catching, a bit below the middle at home.
+// Where the ground starts: under the egg and wild dino when catching, a bit below the middle at home.
 function horizon(H, u) {
   const feet = (sel) => {
     const e = document.querySelector(sel);
     return e ? e.getBoundingClientRect().bottom : 0;
   };
-  const y = !$("s-battle").hidden
-    ? feet("#s-battle .spot") - u * 9
-    : !$("s-catch").hidden
-      ? feet("#c-stage") - u * 9
-      : H * 0.6;
+  const y = !$("s-catch").hidden ? feet("#c-stage") - u * 9 : H * 0.6;
   return Math.min(H * 0.8, Math.max(H * 0.3, y || H * 0.6));
 }
 function drawScene() {
   const el = $("scene"),
-    plain = !$("s-book").hidden || !$("s-parent").hidden;
+    plain = !$("s-book").hidden || !$("s-parent").hidden || !$("s-battle").hidden;
+  if (!$("s-battle").hidden) drawBattle(); // the battle has its own scenery (js/stage.js)
   if (!SC || plain) {
     el.hidden = true;
     return;
@@ -198,5 +195,8 @@ function drawScene() {
 }
 addEventListener("resize", () => {
   clearTimeout(drawScene.t);
-  drawScene.t = setTimeout(drawScene, 150);
+  drawScene.t = setTimeout(() => {
+    drawScene();
+    if (!$("s-battle").hidden) fitBattle();
+  }, 150);
 });

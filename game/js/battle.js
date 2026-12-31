@@ -23,36 +23,24 @@ function startBattle(meId, intro) {
   E.shield = startsShielded(o);
   hideHint();
   art($("b-me"), me);
-  decorate($("b-me"), meId);
+  decorate($("b-me"), meId, false);
   art($("b-wild"), w);
   $("b-wild").classList.remove("winding");
   $("b-warn").hidden = true;
+  $("dock").className = "dock";
   preloadAtk(me.id);
   preloadAtk(w.id); // so the pose swap doesn't flicker
   $("b-me-name").innerHTML = nameHtml(me, o);
   $("b-wild-name").textContent = w.name;
   $("b-title").textContent = `${E.rematch ? "Rematch! " : ""}Battle the wild ${w.name}!`;
   $("moves").hidden = true;
-  $("q-row").hidden = false;
   $("choices").hidden = false;
+  $("choices").innerHTML = "";
   hpBar();
   show("s-battle");
-  anim(
-    fig($("b-me")),
-    [
-      { translate: "-120% 0", opacity: 0 },
-      { translate: "0 0", opacity: 1 },
-    ],
-    { duration: 550, easing: "cubic-bezier(.2,.8,.3,1.15)" },
-  );
-  anim(
-    fig($("b-wild")),
-    [
-      { translate: "120% 0", opacity: 0 },
-      { translate: "0 0", opacity: 1 },
-    ],
-    { duration: 550, delay: 150, easing: "cubic-bezier(.2,.8,.3,1.15)" },
-  );
+  fitBattle();
+  hopIn($("b-me"), -1);
+  hopIn($("b-wild"), 1, 180);
   if (lvl(o) >= 5) {
     // stronger dinos arrive with a flourish
     const gen = BG;
@@ -87,7 +75,7 @@ function startBattle(meId, intro) {
           { duration: 800, easing: "ease-out" },
         );
       }
-    }, 600);
+    }, 900);
   }
   if (intro) say(intro);
   beginRound();
@@ -103,17 +91,41 @@ function hpBar() {
     need = shieldNeed(o),
     fn = finNeed();
   setBar("b-hp", E.hp, E.maxHp);
-  $("b-hp-num").textContent = `Health ${E.hp}`;
+  $("b-hp").setAttribute("aria-label", `Health ${E.hp} of ${E.maxHp}`);
   setBar("b-me-hp", E.myHp, E.myMax);
-  $("b-me-lv").textContent = `Level ${lvl(o)} · Health ${E.myHp}`;
+  $("b-me-hp").setAttribute("aria-label", `Level ${lvl(o)}. Health ${E.myHp} of ${E.myMax}`);
   const n = E.shield ? need : E.shieldN,
     p = $("b-pips");
+  // Three stars charge the super move; the shield fills up from the bottom.
   p.innerHTML =
-    `<span class="sh" role="img" aria-label="${E.shield ? "Shield ready" : `Shield: ${n} of ${need}`}">🛡️${E.shield ? "Ready" : ""}${Array.from({ length: need }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>` +
-    `<span class="cb${E.combo > 0 && E.combo >= fn - 1 ? " hot" : ""}" role="img" aria-label="Combo ${E.combo} of ${fn}">${Array.from({ length: fn }, (_, i) => `<i class="${i < E.combo ? "on" : ""}">★</i>`).join("")}</span>`;
+    `<span class="cb${E.combo > 0 && E.combo >= fn - 1 ? " hot" : ""}" role="img" aria-label="Super ${Math.min(E.combo, fn)} of ${fn}">${Array.from({ length: fn }, (_, i) => icon("star", i < E.combo ? "on" : "")).join("")}</span>` +
+    `<span class="sh" role="img" aria-label="${E.shield ? "Shield ready" : `Shield ${n} of ${need}`}">${shieldIcon(n / need)}</span>`;
   p.classList.toggle("ready", E.shield);
   $("b-me").parentElement.classList.toggle("shielded", E.shield);
 }
+const shieldIcon = (full) =>
+  `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><clipPath id="sh-clip"><rect x="0" y="${(42 - 36 * full).toFixed(1)}" width="48" height="48"/></clipPath><path class="sh-0" d="${SHIELD}"/><path class="sh-1" d="${SHIELD}" clip-path="url(#sh-clip)"/><path class="sh-2" d="${SHIELD}"/></svg>`;
+const SHIELD = "M24 6 9 11v12c0 10 7 16 15 19 8-3 15-9 15-19V11z";
+// Everything in the battle that is sized to fit: names, moves, the question and the clue.
+function fitBattle() {
+  const ipad = innerWidth > 700,
+    nm = $("b-me-name"),
+    ttl = nm.querySelector(".ttl"); // "Mighty" and so on: left out when it would make the name too small to read
+  if (ttl) ttl.hidden = false;
+  if (fitText(nm, ipad ? 27 : 19) < (ipad ? 20 : 15) && ttl) {
+    ttl.hidden = true;
+    fitText(nm, ipad ? 27 : 19);
+  }
+  fitText($("b-wild-name"), ipad ? 27 : 19);
+  document.querySelectorAll("#moves .mn").forEach((m) => fitText(m, ipad ? 23 : 17));
+  document.querySelectorAll("#choices button").forEach((b) => {
+    b.style.fontSize = "";
+    if (b.scrollWidth > b.clientWidth) fitText(b, parseInt(getComputedStyle(b).fontSize), 16);
+  });
+  fitBox($("qbox"), $("qin"));
+  fitHint();
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => $("s-battle").hidden || fitBattle());
 // A round: the wild dino winds up, they pick a move (if they have more than one), then answer the question that move asks.
 function beginRound() {
   E.busy = false;
@@ -122,7 +134,7 @@ function beginRound() {
   RETRY.forEach((r) => r.wait--);
   const slots = slotsOf(S.owned[E.me]),
     first = E.round === 1;
-  windUp();
+  windUp(first ? 1200 : 0); // the first time, once it has hopped in
   const warn = `${E.wild.say} is winding up ${E.wind}!${first ? " Get it right to stop it!" : ""}`;
   if (slots.length < 2) {
     chooseMove(slots[0]);
@@ -138,17 +150,19 @@ function showMenu(slots, spoken) {
   E.menuSay = spoken;
   const mv = movesOf(BY[E.me]),
     col = TCOL[BY[E.me].type];
-  $("q-row").hidden = true;
+  $("q-again").hidden = true;
+  $("qin").innerHTML = '<div class="eq">Pick a move!</div>';
+  $("dock").className = "dock";
   $("choices").hidden = true;
   $("moves").hidden = false;
-  const list = $("m-list");
+  const list = $("moves");
   list.innerHTML = "";
   MOVE_SLOTS.forEach((m, i) => {
     const b = document.createElement("button"),
       ok = slots.includes(i);
     b.className = "mv" + (ok ? "" : " locked");
     b.style.setProperty("--c", col);
-    b.innerHTML = `<span class="mi">${ok ? m.icon : "🔒"}</span><span><span class="mn">${mv[i]}</span><small>${ok ? m.tag : "Unlocks at level " + m.need}</small></span><span class="st" aria-hidden="true">${"★".repeat(m.stars)}</span>`;
+    b.innerHTML = `<span class="mi">${icon(ok ? "move" + i : "lock")}</span><span class="mn">${mv[i]}</span><span class="st" aria-hidden="true">${ok ? icon("star").repeat(m.stars) : "Level " + m.need}</span>`;
     if (ok) {
       b.setAttribute("aria-label", `${mv[i]}. ${m.tag}. Power ${m.stars} of 3.`);
       b.onclick = () => pickMove(i);
@@ -158,10 +172,12 @@ function showMenu(slots, spoken) {
     }
     list.appendChild(b);
   });
-  // Not spoken on its own: the moves are on screen, and the 🔊 button (m-say) reads E.menuSay on request.
+  fitBattle();
+  // Not spoken on its own: the moves are on screen, and the replay button reads E.menuSay on request.
 }
 function pickMove(i) {
   if (E.phase !== "menu") return;
+  sfx.tap();
   chooseMove(i);
 }
 function chooseMove(i) {
@@ -171,7 +187,6 @@ function chooseMove(i) {
   const multi = slotsOf(S.owned[E.me]).length > 1;
   E.q = makeQ(multi ? Math.max(1, Math.min(MAXL, S.mathLvl + MOVE_SLOTS[i].dq)) : 0, i);
   $("moves").hidden = true;
-  $("q-row").hidden = false;
   $("choices").hidden = false;
   showQ();
   const again = E.q.retry ? "Here's one like before! " : "";
@@ -179,7 +194,9 @@ function chooseMove(i) {
 }
 function showQ() {
   hideHint();
-  $("qbox").innerHTML = (E.q.retry ? '<div class="again">🔁 One like before</div>' : "") + E.q.html;
+  $("dock").className = "dock";
+  $("q-again").hidden = !E.q.retry;
+  $("qin").innerHTML = E.q.html;
   const box = $("choices");
   box.innerHTML = "";
   box.classList.toggle("wide", !!E.q.wide);
@@ -192,11 +209,14 @@ function showQ() {
     k.onclick = () => answer(v, k);
     box.appendChild(k);
   });
+  box.dataset.n = E.q.choices.length;
+  fitBattle();
 }
+// One replay button for the whole battle: it reads the moves or the question, whichever is showing.
 $("b-say").onclick = () => {
-  if (E.q) say(E.q.say + ($("hint") ? " " + E.q.hint.say : ""));
+  if (E.phase === "menu") say(E.menuSay || "Pick a move!");
+  else if (E.q) say(E.q.say + ($("hint") ? " " + E.q.hint.say : ""));
 };
-$("m-say").onclick = () => say(E.menuSay || "Pick a move!");
 async function answer(v, btn) {
   if (E.busy || E.phase !== "q") return;
   const q = E.q,
@@ -211,6 +231,7 @@ async function answer(v, btn) {
     RULES.wrongTap(E, E.miss);
     sfx.bad();
     btn.classList.add("nope");
+    $("dock").classList.add("wait");
     hpBar();
     if (E.miss === 1) {
       RULES.queueRetry(RETRY, q);
@@ -234,7 +255,8 @@ async function answer(v, btn) {
     }
     windUp();
     E.busy = false;
-    // Kept short: the question stays on screen (the 🔊 button says it again), so only the clue or the shield is spoken.
+    $("dock").classList.remove("wait");
+    // Kept short: the question stays on screen (the replay button says it again), so only the clue or the shield is spoken.
     if (E.miss === 1 && q.hint) {
       showHint();
       say(`${blocked ? "Blocked! " : ""}${q.hint.say}`, true);
@@ -242,6 +264,8 @@ async function answer(v, btn) {
     return;
   }
   E.busy = true;
+  btn.classList.add("yes");
+  $("dock").classList.add("done");
   hideHint();
   const first = E.miss === 0;
   // Right first time: the super meter charges by the move's charge and the shield charges (2 pips from level 4, otherwise 3).
@@ -261,7 +285,7 @@ async function answer(v, btn) {
   // A right answer is silent: the attack sound and animation say it, and the next question is the next thing spoken.
   if (first && !fin && E.combo === finNeed() - 1) {
     sfx.combo(E.combo);
-    callout("Super almost ready!", $("b-me"), "#F2762E", -0.95);
+    callout("Super almost ready!", $("b-me"), "#F2762E", -0.62);
   }
   await (fin ? superAttack(m) : attack(m));
   if (gen !== BG) return;
@@ -294,8 +318,9 @@ async function answer(v, btn) {
     up = L > before,
     pk = up ? perks(me, o, L) : { lines: [] },
     big = up && pk.lines.length > 0;
-  decorate($("b-me"), E.me);
+  decorate($("b-me"), E.me, false);
   $("b-me-name").innerHTML = nameHtml(me, o);
+  fitBattle();
   if (big) say("You won!");
   else say(`You won!${up ? " Level up!" : ""}`);
   await knockout();

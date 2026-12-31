@@ -154,6 +154,7 @@ function noise(dur, freq, to, vol = 0.35, q = 0.9) {
   }
 }
 const sfx = {
+  tap: () => tone([520], 0.07),
   good: () => tone([660, 880]),
   bad: () => tone([220, 180], 0.18, "square"),
   win: () => tone([523, 659, 784, 1046], 0.18),

@@ -39,8 +39,8 @@ const movesOf = (sp) => MOVE_NAMES[sp.id] || MOVE_DEFAULT[sp.type];
 // Slot 0 basic, 1 second, 2 special. dq: how much harder than their maths level the question is. power: share of the wild dino's remaining health
 // (see hitDamage). The number of right answers to win never changes, whichever moves they pick.
 const MOVE_SLOTS = [
-  { need: 1, power: 1, dq: -1, stars: 1, charge: 1, tag: "Easy question", icon: "⚡", style: "nip", size: 1 },
-  { need: 1, power: 1.6, dq: 0, stars: 2, charge: 1, tag: "Medium question", icon: "💥", style: "charge", size: 1.25 },
+  { need: 1, power: 1, dq: -1, stars: 1, charge: 1, tag: "Easy question", style: "nip", size: 1 },
+  { need: 1, power: 1.6, dq: 0, stars: 2, charge: 1, tag: "Medium question", style: "charge", size: 1.25 },
   {
     need: 1,
     power: 2.4,
@@ -48,7 +48,6 @@ const MOVE_SLOTS = [
     stars: 3,
     charge: 2,
     tag: "Hard question · super charges ×2",
-    icon: "🌟",
     style: "jump",
     size: 1.6,
   },

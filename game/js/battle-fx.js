@@ -6,7 +6,7 @@ const fig = (box) =>
     : box.querySelector("img,.ph") || box; // the picture (or placeholder card) inside an .art box
 function center(el) {
   const a = $("arena").getBoundingClientRect(),
-    r = el.getBoundingClientRect();
+    r = (el.parentElement.classList.contains("spot") ? el.parentElement : el).getBoundingClientRect();
   return { x: r.left - a.left + r.width / 2, y: r.top - a.top + r.height / 2, h: r.height };
 }
 function fx(cls, x, y, html = "") {
@@ -28,10 +28,68 @@ const settle = (el) => {
     console.warn("Dino Go:", e);
   }
 };
-const gap = () => $("b-wild").getBoundingClientRect().left - $("b-me").getBoundingClientRect().left;
+// Moves a dinosaur and its ground shadow together. Frames: x, y (up is minus), r (turn), sx/sy (squash), o (fade), at (0 to 1).
+// The shadow slides along the ground and shrinks while the dinosaur is in the air. With reduced motion nothing travels.
+function move(box, frames, opts) {
+  if (reduce) return wait(120);
+  const px = (n) => (n || 0).toFixed(1) + "px",
+    off = (f) => (f.at === undefined ? {} : { offset: f.at });
+  const body = frames.map((f) => ({
+    translate: `${px(f.x)} ${px(f.y)}`,
+    rotate: (f.r || 0) + "deg",
+    scale: `${f.sx || 1} ${f.sy || 1}`,
+    opacity: f.o === undefined ? 1 : f.o,
+    ...off(f),
+  }));
+  const shade = frames.map((f) => {
+    const up = Math.max(0, -((f.y || 0) - (f.gy || 0)));
+    return {
+      translate: `${px(f.x)} ${px(f.gy)}`,
+      scale: Math.max(0.45, 1 - up / 260) * (f.sx || 1),
+      opacity: (f.o === undefined ? 1 : f.o) * Math.max(0.4, 1 - up / 220),
+      ...off(f),
+    };
+  });
+  anim(box.parentElement.querySelector(".shade"), shade, opts);
+  return anim(fig(box), body, opts);
+}
+const rest = (box) => {
+  settle(fig(box));
+  settle(box.parentElement.querySelector(".shade"));
+};
+// How far an attacker travels so its front meets the other dinosaur, and how much up or down the hill that is.
+function reach(from, to) {
+  const a = from.parentElement.getBoundingClientRect(),
+    b = to.parentElement.getBoundingClientRect(),
+    dir = b.left > a.left ? 1 : -1,
+    space = dir > 0 ? b.left - a.right : a.left - b.right;
+  return { x: Math.max(50, space + b.width * 0.3), y: b.bottom - a.bottom };
+}
+// Arrives in two hops from off the side of the screen.
+function hopIn(box, side, delay = 0) {
+  const w = $("arena").clientWidth * 0.55 * side;
+  return move(
+    box,
+    [
+      { x: w, y: -30, o: 0 },
+      { x: w * 0.62, y: -90, r: 5 * side, o: 1, at: 0.2 },
+      { x: w * 0.34, y: 0, sx: 1.12, sy: 0.86, at: 0.42 },
+      { x: w * 0.14, y: -56, sx: 0.96, sy: 1.05, at: 0.62 },
+      { x: 0, y: 0, sx: 1.12, sy: 0.86, at: 0.82 },
+      { x: 0, y: -8, sx: 0.98, sy: 1.04, at: 0.92 },
+      { x: 0, y: 0 },
+    ],
+    { duration: 950, delay, easing: "ease-in-out", fill: "backwards" },
+  );
+}
 function callout(text, box, col, dy = -0.55, cls = "") {
+  // never over the name tags; a move's name (box = the arena) goes in the clear sky between the dinosaurs
   const c = center(box),
-    d = fx("callout " + cls, c.x, c.y + c.h * dy, text);
+    st = $("arena"),
+    top = $("b-hp").getBoundingClientRect().bottom - st.getBoundingClientRect().top + 40,
+    mid = box === st;
+  if (mid && !cls && st.clientWidth < st.clientHeight * 1.45) c.x = st.clientWidth * 0.64;
+  const d = fx("callout " + cls, c.x, mid ? top + (cls ? 60 : 4) : Math.max(top, c.y + c.h * dy), text);
   d.style.setProperty("--c", col);
   return pop(
     d,
@@ -46,6 +104,7 @@ function callout(text, box, col, dy = -0.55, cls = "") {
   );
 }
 function shake(a = 1) {
+  if (reduce) return;
   anim(
     $("arena"),
     [
@@ -59,6 +118,7 @@ function shake(a = 1) {
   );
 }
 function screenFlash(col, peak, ms) {
+  if (reduce) return wait(0);
   const f = $("flash");
   f.hidden = false;
   f.style.background = col;
@@ -119,15 +179,19 @@ function impact(box, col, dmg, dir = 1, o = {}) {
     ],
     { duration: 340 },
   );
-  anim(
-    t,
+  // squashed by the hit, pushed back, then springs upright
+  const kick = 30 * dir * Math.min(sz, 1.6);
+  move(
+    box,
     [
-      { translate: "0 0", rotate: "0deg" },
-      { translate: `${28 * dir * Math.min(sz, 1.6)}px -8px`, rotate: `${7 * dir}deg` },
-      { translate: `${-8 * dir}px 0`, rotate: `${-3 * dir}deg` },
-      { translate: "0 0", rotate: "0deg" },
+      { x: 0 },
+      { x: kick * 0.5, sx: 0.8, sy: 1.12, r: 4 * dir, at: 0.14 },
+      { x: kick, sx: 1.16, sy: 0.8, r: 6 * dir, at: 0.36 },
+      { x: kick * 0.5, y: -10, sx: 0.96, sy: 1.07, r: -3 * dir, at: 0.62 },
+      { x: 0, sx: 1.04, sy: 0.96, at: 0.84 },
+      { x: 0 },
     ],
-    { duration: 440, easing: "ease-out" },
+    { duration: 560, easing: "ease-out" },
   );
   shake(sz >= 1.6 ? 1.8 : sz >= 1.25 ? 1.3 : 1);
   if (o.type) moveFx(o.type, box, col, sz);
@@ -256,81 +320,87 @@ function speedLines(box, dir, col) {
 }
 
 // style: "nip" quick short jab, "charge" run-up and ram, "jump" crouch, leap with a spin, slam. zoom grows the picture during the slam (finisher).
-async function lunge(box, dir, dist, id, style = "charge", zoom = 1) {
+// Returns a function that brings the attacker home.
+async function lunge(box, target, id, style = "charge", zoom = 1) {
   const t = fig(box),
     pose = t.tagName === "IMG" && ATK_OK.has(id) && atkSrc(id),
     still = t.src,
-    col = TCOL[BY[id].type];
-  if (pose) t.src = pose;
-  const hit = `${dist * dir}px -10px`;
-  let endRot,
-    endScale = "1 1";
+    to = reach(box, target),
+    dir = box === $("b-me") ? 1 : -1,
+    d = to.x * dir * (style === "nip" ? 0.8 : 1),
+    gy = to.y * 0.8;
+  const strike = () => {
+    if (!pose) return;
+    t.src = pose;
+    placeArt(box, id + "_attack");
+  };
+  let hit;
   if (style === "jump") {
-    const b = `${-20 * dir}px 10px`;
-    await anim(
-      t,
-      [
-        { translate: "0 0", scale: "1 1" },
-        { translate: b, scale: "1.1 .84" },
-      ],
-      { duration: 260, easing: "ease-out", fill: "forwards" },
-    );
+    const low = { x: -22 * dir, sx: 1.14, sy: 0.78 };
+    await move(box, [{}, low], { duration: 280, easing: "ease-out", fill: "forwards" });
     sfx.whoosh();
-    endScale = `${zoom} ${zoom}`;
-    endRot = `${360 * dir}deg`;
-    await anim(
-      t,
-      [
-        { translate: b, rotate: "0deg", scale: "1.1 .84" },
-        { translate: `${dist * dir * 0.5}px -120px`, rotate: `${180 * dir}deg`, scale: "1 1", offset: 0.5 },
-        { translate: hit, rotate: endRot, scale: endScale },
-      ],
-      { duration: 430, easing: "ease-in-out", fill: "forwards" },
-    );
+    strike();
+    hit = { x: d, y: gy, gy, r: 360 * dir, sx: zoom, sy: zoom };
+    // one whole somersault around its middle (the picture turns around its feet, so each step makes up the difference)
+    const half = box.parentElement._h / 2,
+      steps = Array.from({ length: 13 }, (_, i) => {
+        const p = i / 12,
+          a = p * 2 * Math.PI,
+          z = 1 + (zoom - 1) * p;
+        return {
+          x: d * p - dir * Math.sin(a) * half,
+          y: gy * p - Math.sin(p * Math.PI) * 80 + (Math.cos(a) - 1) * half,
+          gy: gy * p,
+          r: 360 * p * dir,
+          sx: z,
+          sy: z,
+          at: p,
+        };
+      });
+    await move(box, [low, steps[0]], { duration: 70, fill: "forwards" });
+    await move(box, steps, { duration: 520, easing: "linear", fill: "forwards" });
   } else {
+    // leans back with its weight on its back legs, then stretches into the attack
     const nip = style === "nip",
-      back = `${-(nip ? 14 : 24) * dir}px 6px`;
-    endRot = `${(nip ? 5 : 8) * dir}deg`;
-    if (!nip) speedLines(box, dir, col);
-    await anim(
-      t,
-      [
-        { translate: "0 0", rotate: "0deg" },
-        { translate: back, rotate: `${-6 * dir}deg` },
-      ],
-      { duration: nip ? 150 : 210, easing: "ease-out", fill: "forwards" },
-    );
+      back = { x: -(nip ? 16 : 30) * dir, r: -(nip ? 6 : 9) * dir, sx: 0.94, sy: 1.04 };
+    hit = { x: d, y: gy, gy, r: (nip ? 6 : 9) * dir, sx: 1.08, sy: 0.95 };
+    await move(box, [{}, back], { duration: nip ? 170 : 250, easing: "ease-out", fill: "forwards" });
+    if (!nip) speedLines(box, dir, TCOL[BY[id].type]);
     sfx.whoosh();
-    await anim(
-      t,
-      [
-        { translate: back, rotate: `${-6 * dir}deg` },
-        { translate: hit, rotate: endRot },
-      ],
-      { duration: nip ? 110 : 160, easing: "cubic-bezier(.5,0,1,.5)", fill: "forwards" },
-    );
-  }
-  const toRot = style === "jump" ? endRot : "0deg"; // a full spin ends where it started, so don't unwind it
-  return () =>
-    anim(
-      t,
-      [
-        { translate: hit, rotate: endRot, scale: endScale },
-        { translate: "0 0", rotate: toRot, scale: "1 1" },
-      ],
-      { duration: 420, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "forwards" },
-    ).then(() => {
-      settle(t);
-      if (pose) t.src = still;
+    strike();
+    await move(box, [back, hit], {
+      duration: nip ? 130 : 180,
+      easing: "cubic-bezier(.5,0,1,.5)",
+      fill: "forwards",
     });
+  }
+  return async () => {
+    // a hop back home. A full spin ends where it started, so it isn't unwound.
+    const r = style === "jump" ? 360 * dir : 0;
+    await move(
+      box,
+      [
+        hit,
+        { x: d * 0.45, y: gy / 2 - 46, gy: gy / 2, r, at: 0.45 },
+        { x: 0, r, sx: 1.08, sy: 0.9, at: 0.82 },
+        { x: 0, r },
+      ],
+      { duration: 480, easing: "ease-in-out", fill: "forwards" },
+    );
+    rest(box);
+    if (pose && t.isConnected) {
+      t.src = still;
+      placeArt(box, IMG[id] ? "" : id);
+    }
+  };
 }
 async function attack(m) {
   const sp = BY[E.me],
     col = TCOL[sp.type],
     sl = MOVE_SLOTS[m.slot];
   const dmg = RULES.hitDamage(E, S.hits, sl.power * (1 + 0.1 * Math.max(0, E.combo - 1)));
-  callout(m.name + "!", $("b-me"), col);
-  const back = await lunge($("b-me"), 1, gap() * (m.slot === 0 ? 0.45 : 0.6), E.me, sl.style);
+  callout(m.name + "!", $("arena"), col);
+  const back = await lunge($("b-me"), $("b-wild"), E.me, sl.style);
   RULES.applyHit(E, dmg, S.hits);
   impact($("b-wild"), col, dmg, 1, { type: sp.type, size: sl.size });
   sfx.hit();
@@ -343,24 +413,22 @@ async function superAttack(m) {
     col = TCOL[sp.type],
     t = fig($("b-me"));
   const dmg = RULES.hitDamage(E, S.hits, FIN_POWER * (1 + 0.1 * (E.combo - 1)), true);
-  callout("⭐ " + m.name + "! ⭐", $("arena"), "#E08A1E", -0.5, "super");
+  callout(m.name + "!", $("arena"), "#E08A1E", -0.12, "super");
   sfx.charge();
-  const glow = `brightness(1.7) saturate(1.3) drop-shadow(0 0 16px ${col}) drop-shadow(0 0 30px #FFD23F)`;
-  await anim(
-    t,
-    [
-      { filter: "brightness(1)", translate: "0 0" },
-      { filter: glow, translate: "-4px 0", offset: 0.25 },
-      { filter: glow, translate: "4px 0", offset: 0.5 },
-      { filter: glow, translate: "-4px 0", offset: 0.75 },
-      { filter: glow, translate: "0 0" },
-    ],
-    { duration: 700, fill: "forwards" },
+  const glow = `brightness(1.12) drop-shadow(0 0 5px #FFF3B0) drop-shadow(0 0 16px #FFC83D)`;
+  const lit = t.animate([{ filter: "brightness(1)" }, { filter: glow, offset: 0.3 }, { filter: glow }], {
+    duration: 700,
+    fill: "forwards",
+  });
+  await move(
+    $("b-me"),
+    [{}, { x: -5, sx: 1.05, sy: 0.94, at: 0.25 }, { x: 5, at: 0.5 }, { x: -5, sx: 1.08, sy: 0.9, at: 0.75 }, {}],
+    { duration: 700 },
   );
-  screenFlash(col, 0.5, 360);
-  const back = await lunge($("b-me"), 1, gap() * 0.6, E.me, "jump", 1.35);
+  screenFlash(col, 0.18, 300);
+  const back = await lunge($("b-me"), $("b-wild"), E.me, "jump", 1.3);
   RULES.applyHit(E, dmg, S.hits);
-  screenFlash("#fff", 0.9, 520);
+  screenFlash("#fff", 0.5, 420);
   sfx.roar();
   sfx.hit();
   impact($("b-wild"), col, dmg, 1, { type: sp.type, size: 2 });
@@ -386,49 +454,39 @@ async function superAttack(m) {
   setTimeout(() => shake(1.6), 160);
   hpBar();
   await back();
-  try {
-    t.getAnimations().forEach((a) => {
-      if (!a.animationName) a.cancel();
-    });
-  } catch (e) {
-    console.warn("Dino Go:", e);
-  }
+  lit.cancel();
 }
-// The wild dino winds up an attack (glow grows, then holds; there is no countdown). A right answer interrupts it, a wrong one lets it land.
-function windUp() {
+// The wild dino gets ready to attack: it rocks back and a "!" pops up (no glow, no countdown). A right answer stops it, a wrong one lets it land.
+function windUp(delay = 0) {
   const w = E.wild;
   E.windSlot = rand(3);
   E.wind = movesOf(w)[E.windSlot];
-  const el = $("b-wild");
-  el.style.setProperty("--wc", TCOL[w.type]);
-  el.classList.remove("winding");
-  void el.offsetWidth;
-  el.classList.add("winding");
-  const wr = $("b-warn");
-  wr.hidden = false;
-  wr.className = "warn";
-  wr.textContent = `⚠ Winding up ${E.wind}!`;
-  sfx.growl();
-  callout("⚠ Winding up!", el, TCOL[w.type], -0.55);
+  const gen = BG,
+    r = E.round,
+    start = () => {
+      if (gen !== BG || r !== E.round || (delay && (E.busy || E.phase === "won"))) return;
+      const el = $("b-wild");
+      el.classList.remove("winding");
+      void el.offsetWidth;
+      el.classList.add("winding");
+      $("b-warn").hidden = false;
+      sfx.growl();
+    };
+  if (delay) setTimeout(start, delay);
+  else start();
 }
 function stopWind(stopped) {
   $("b-wild").classList.remove("winding");
-  const wr = $("b-warn");
-  if (stopped) {
-    wr.hidden = false;
-    wr.className = "warn ok";
-    wr.textContent = "✓ Stopped it!";
-    sfx.stop();
-    callout("Stopped it!", $("b-wild"), "#3E9B4F", -0.4);
-  } else wr.hidden = true;
+  $("b-warn").hidden = true;
+  if (stopped) sfx.stop();
 }
 // The wild dino's wind-up lands after a wrong answer. A charged shield blocks it. Returns true if blocked.
 async function counter() {
   const w = E.wild,
     col = TCOL[w.type],
     sl = MOVE_SLOTS[E.windSlot];
-  callout(E.wind + "!", $("b-wild"), col);
-  const back = await lunge($("b-wild"), -1, gap() * (E.windSlot === 0 ? 0.4 : 0.5), w.id, sl.style);
+  callout(E.wind + "!", $("arena"), col);
+  const back = await lunge($("b-wild"), $("b-me"), w.id, sl.style);
   const blocked = E.shield;
   if (blocked) {
     E.shield = false;
@@ -444,7 +502,7 @@ async function counter() {
       { duration: 650, easing: "ease-out" },
     );
     callout("Blocked!", $("b-me"), "#2F7FD1", -0.1);
-    anim(fig($("b-me")), [{ translate: "0 0" }, { translate: "-12px 0" }, { translate: "0 0" }], { duration: 320 });
+    move($("b-me"), [{}, { x: -12, sx: 1.05, sy: 0.95, at: 0.4 }, {}], { duration: 320 });
   } else {
     E.myHp = Math.max(0, E.myHp - E.wildDmg);
     impact($("b-me"), col, E.wildDmg, -1, { type: w.type, size: Math.min(sl.size, 1.25), txt: 1 });
@@ -456,7 +514,7 @@ async function counter() {
 }
 function dizzy(box) {
   const c = center(box),
-    dz = fx("dizzy", c.x, c.y - c.h * 0.4, "<i></i><i></i><i></i>");
+    dz = fx("dizzy", c.x, c.y - c.h * 0.42, "<i></i><i></i><i></i>");
   anim(dz, [{ transform: "scaleY(.45) rotate(0deg)" }, { transform: "scaleY(.45) rotate(360deg)" }], {
     duration: 900,
     iterations: 3,
@@ -469,24 +527,22 @@ async function faint() {
   stopWind(false);
   say(`Oh no! The wild ${w.say} ran away!`);
   dizzy($("b-me"));
-  await anim(
-    fig($("b-me")),
-    [
-      { rotate: "0deg", translate: "0 0", opacity: 1 },
-      { rotate: "12deg", translate: "0 8px", offset: 0.3 },
-      { rotate: "-8deg", translate: "0 14px", offset: 0.6 },
-      { rotate: "0deg", translate: "0 22px", scale: "1 .88", opacity: 0.5 },
-    ],
-    { duration: 1300, fill: "forwards" },
+  await move(
+    $("b-me"),
+    [{}, { r: 8, sx: 1.03, sy: 0.97, at: 0.3 }, { r: -6, sx: 1.05, sy: 0.93, at: 0.6 }, { sx: 1.12, sy: 0.8 }],
+    { duration: 1300, easing: "ease-in-out", fill: "forwards" },
   );
   callout("Ran away!", $("b-wild"), "#56664F", -0.45);
   sfx.whoosh();
-  await anim(
-    fig($("b-wild")),
+  const off = $("arena").clientWidth * 0.6;
+  await move(
+    $("b-wild"),
     [
-      { translate: "0 0", opacity: 1 },
-      { translate: "-20px -6px", offset: 0.2 },
-      { translate: "160% -10px", opacity: 0 },
+      {},
+      { x: -20, r: -4, at: 0.15 },
+      { x: off * 0.35, y: -36, at: 0.45 },
+      { x: off * 0.6, y: 0, at: 0.65 },
+      { x: off, y: -30 },
     ],
     { duration: 1000, easing: "ease-in", fill: "forwards" },
   );
@@ -494,31 +550,29 @@ async function faint() {
   goHome();
 }
 function dodge() {
+  $("b-warn").hidden = true;
   sfx.whoosh();
   callout("Missed!", $("b-wild"), "#56664F", -0.45);
-  anim(
-    fig($("b-wild")),
+  move(
+    $("b-wild"),
     [
-      { translate: "0 0", rotate: "0deg" },
-      { translate: "44px -34px", rotate: "10deg", offset: 0.4 },
-      { translate: "0 0", rotate: "0deg" },
+      { sx: 1.06, sy: 0.9 },
+      { x: 46, y: -54, r: 9, sx: 0.96, sy: 1.05, at: 0.4 },
+      { x: 10, sx: 1.08, sy: 0.9, at: 0.82 },
+      {},
     ],
-    { duration: 540, easing: "ease-out" },
+    { duration: 600, easing: "ease-out" },
   );
 }
 async function knockout() {
   dizzy($("b-wild"));
-  anim(
-    fig($("b-me")),
-    [
-      { translate: "0 0" },
-      { translate: "0 -44px", offset: 0.25 },
-      { translate: "0 0", offset: 0.5 },
-      { translate: "0 -30px", offset: 0.75 },
-      { translate: "0 0" },
-    ],
-    { duration: 950, delay: 300 },
-  );
+  const up = (y, at) => ({ y, sx: 0.95, sy: 1.07, r: y / 14, at }),
+    down = (at) => ({ sx: 1.12, sy: 0.85, at });
+  move($("b-me"), [{}, down(0.08), up(-70, 0.24), down(0.4), up(-54, 0.54), down(0.68), up(-30, 0.8), down(0.92), {}], {
+    duration: 1500,
+    delay: 250,
+    easing: "ease-in-out",
+  });
   const m = center($("b-me"));
   for (let i = 0; i < 16; i++) {
     const s = fx("spark", m.x, m.y - m.h * 0.3),
@@ -535,15 +589,18 @@ async function knockout() {
       { duration: 1200, delay: 300, easing: "ease-out" },
     );
   }
-  await anim(
-    fig($("b-wild")),
+  // sways, then sits down with a bump: tired out, not hurt
+  await move(
+    $("b-wild"),
     [
-      { rotate: "0deg", translate: "0 0", opacity: 1 },
-      { rotate: "-12deg", translate: "0 6px", offset: 0.3 },
-      { rotate: "10deg", translate: "0 10px", offset: 0.6 },
-      { rotate: "0deg", translate: "0 20px", scale: "1 .9", opacity: 0.5 },
+      {},
+      { r: -8, at: 0.2 },
+      { r: 7, at: 0.45 },
+      { r: -4, sx: 1.04, sy: 0.95, at: 0.65 },
+      { sx: 1.16, sy: 0.78, at: 0.8 },
+      { sx: 1.1, sy: 0.84 },
     ],
-    { duration: 1300, fill: "forwards" },
+    { duration: 1500, easing: "ease-in-out", fill: "forwards" },
   );
 }
 

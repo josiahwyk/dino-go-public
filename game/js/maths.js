@@ -117,7 +117,7 @@ function noteSkill(k, ok) {
 // Questions they got wrong first time come back as a fresh one of the same kind 2 rounds later ("one like before"). Memory only, not saved;
 // if the battle ends first they come up in the next battle. Each kind comes back at most twice, and only 3 wait at a time.
 let RETRY = [];
-// The card covers the dinos, so ✕ tucks it away and the 💡 button by the question brings it back (tapping the card itself says the clue again).
+// The card covers the dinos, so the cross tucks it away and the light-bulb button brings it back (tapping the card itself says the clue again).
 function showHint() {
   hideHint();
   const h = E.q && E.q.hint;
@@ -125,7 +125,7 @@ function showHint() {
   const d = document.createElement("div");
   d.className = "cluecard";
   d.id = "hint";
-  d.innerHTML = `<button class="cc-x" aria-label="Hide the clue">✕</button><h4>💡 Clue</h4>${h.html}`;
+  d.innerHTML = `<button class="v-round cc-x" aria-label="Hide the clue">${icon("close")}</button><div class="cc-in">${h.html}</div>`;
   d.onclick = () => say(h.say);
   d.querySelector(".cc-x").onclick = (e) => {
     e.stopPropagation();
@@ -133,6 +133,16 @@ function showHint() {
     $("b-clue").hidden = false;
   };
   $("arena").appendChild(d);
+  fitHint();
+}
+// A tall clue shrinks to fit between the name tags and the question.
+function fitHint() {
+  const d = $("hint");
+  if (!d || d.hidden) return;
+  d.style.scale = Math.min(
+    1,
+    ($("dock").getBoundingClientRect().top - $("b-me-hp").getBoundingClientRect().bottom - 66) / d.offsetHeight,
+  );
 }
 function hideHint() {
   const d = $("hint");
@@ -144,5 +154,6 @@ $("b-clue").onclick = () => {
   if (!d) return;
   d.hidden = false;
   $("b-clue").hidden = true;
+  fitHint();
   say(E.q.hint.say);
 };

@@ -4,8 +4,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Lilita+One&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="valley.css">
 
 <div id="scene" hidden aria-hidden="true"></div>
 <div id="app">
@@ -29,21 +30,26 @@
     <div class="pick-grid" id="pick-grid"></div>
   </section>
 
-  <section id="s-battle" class="screen" hidden>
-    <div class="topbar"><button class="icon-btn" data-home aria-label="Home">🏠</button><h2 class="headline" id="b-title" style="flex:1"></h2><span style="width:60px"></span></div>
+  <section id="s-battle" class="screen valley" hidden>
+    <h2 class="sr" id="b-title"></h2>
     <div class="arena" id="arena">
-      <div class="fighter"><div class="spot"><div class="art" id="b-me"></div></div><div class="plate"><span class="nm" id="b-me-name"></span><div class="hp" id="b-me-hp"><b></b><i></i></div><small id="b-me-lv"></small><div class="pips" id="b-pips"></div></div></div>
-      <div class="fighter"><div class="spot"><div class="art flip" id="b-wild"></div></div><div class="plate"><span class="nm" id="b-wild-name"></span><div class="hp" id="b-hp"><b></b><i></i></div><small id="b-hp-num"></small><div class="warn" id="b-warn" hidden aria-live="polite"></div></div></div>
+      <div class="v-layer" id="v-scene" aria-hidden="true"></div>
+      <div class="spot" id="spot-wild"><i class="shade"></i><div class="art flip" id="b-wild"></div></div>
+      <div class="spot" id="spot-me"><i class="shade"></i><div class="art" id="b-me"></div></div>
+      <div class="v-layer front" id="v-front" aria-hidden="true"></div>
+      <div class="warn" id="b-warn" role="img" aria-label="Getting ready to attack" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="m50 5 10 17 17-10 1 20 19 4-13 15 12 16-20 3 1 20-18-9-9 18-10-17-17 10-1-20-19-4 13-15L4 37l20-3-1-20 18 9z"/><path class="bang" d="M50 30v24M50 68v1"/></svg></div>
+      <div class="hud" id="hud">
+        <button class="v-round" data-home data-ic="home" aria-label="Home"></button>
+        <div class="tag me"><div class="v-panel plate"><span class="nm" id="b-me-name"></span><div class="hp" id="b-me-hp" role="img"><b></b><i></i></div></div><div class="pips" id="b-pips"></div></div>
+        <div class="tag wild"><div class="v-panel plate"><span class="nm" id="b-wild-name"></span><div class="hp" id="b-hp" role="img"><b></b><i></i></div></div></div>
+      </div>
     </div>
-    <div class="q" id="q-row">
-      <button class="icon-btn" id="b-say" aria-label="Say the question again">🔊</button>
-      <div class="qbox" id="qbox" aria-live="polite"></div>
-      <button class="icon-btn" id="b-clue" aria-label="Show the clue again" hidden>💡</button>
-    </div>
-    <div class="choices" id="choices"></div>
-    <div class="moves" id="moves" hidden>
-      <div class="moves-hd"><button class="icon-btn" id="m-say" aria-label="Hear the moves again">🔊</button><h3>Pick a move!</h3></div>
-      <div id="m-list" style="display:flex;flex-direction:column;gap:inherit"></div>
+    <div class="dock" id="dock">
+      <div class="v-panel ask" id="q-row"><div class="again" id="q-again" hidden><span data-ic="again"></span>One like before</div><div class="qbox" id="qbox" aria-live="polite"><div class="qin" id="qin"></div></div></div>
+      <button class="v-round say" id="b-say" data-ic="say" aria-label="Say it again"></button>
+      <div class="choices" id="choices"></div>
+      <div class="moves" id="moves" hidden></div>
+      <button class="v-round clue" id="b-clue" data-ic="bulb" aria-label="Show the clue again" hidden></button>
     </div>
   </section>
 
@@ -162,10 +168,13 @@
 </div>
 
 <script src="js/data/species.js"></script>
+<script src="js/data/boxes.js"></script>
 <script src="js/state.js"></script>
+<script src="js/ui.js"></script>
 <script src="js/pictures.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/scenes.js"></script>
+<script src="js/stage.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/growth.js"></script>
 <script src="js/rules.js"></script>

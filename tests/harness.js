@@ -62,7 +62,7 @@ function loadGame({ skip = ["js/boot.js"], saved = null } = {}) {
   // Top-level let/const aren't properties of the sandbox, so hand back the ones the tests use.
   src +=
     "\n({S:()=>S,setS:v=>{S=v},E:()=>E,setE:v=>{E=v},RETRY:()=>RETRY,setRetry:v=>{RETRY=v}," +
-    "QUESTIONS,LEVELS,MAXL,SPECIES,BY,MOVE_SLOTS,FIN_POWER,mergeSaves:typeof mergeSaves==='function'?mergeSaves:null," +
+    "QUESTIONS,LEVELS,BOX,SCENES,VALLEY,PROP,MAXL,SPECIES,BY,MOVE_SLOTS,FIN_POWER,mergeSaves:typeof mergeSaves==='function'?mergeSaves:null," +
     "misspell,known,wordQ,makeQ,skillKey,noteSkill,weakest,PATTERNS,CHALLENGE,DEFAULT_WORDS,SENT,hasArt," +
     "rules:typeof RULES==='object'?RULES:null,normalizeSave:typeof normalizeSave==='function'?normalizeSave:null," +
     "newEncounter:typeof newEncounter==='function'?newEncounter:null,sayFix})";

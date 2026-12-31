@@ -317,6 +317,27 @@ test("every dino has art", () => {
   }
 });
 
+test("the battle knows where every dinosaur stands in its picture", () => {
+  const g = loadGame();
+  for (const s of g.SPECIES)
+    for (const k of [s.id, s.id + "_attack"]) {
+      const b = g.BOX[k];
+      check(b && b.length === 4, k + " missing from js/data/boxes.js (run tools/boxes.py)");
+      check(
+        b[0] >= 0 && b[1] >= 0 && b[2] <= 1 && b[3] <= 1 && b[2] - b[0] > 0.3 && b[3] - b[1] > 0.3,
+        k + " box is wrong",
+      );
+    }
+});
+
+test("every habitat has battle scenery", () => {
+  const g = loadGame();
+  for (const k of Object.keys(g.SCENES)) {
+    check(g.VALLEY[k], k + " has no battle scenery");
+    for (const p of g.VALLEY[k].props) check(g.PROP[p], `${k}: no drawing for ${p}`);
+  }
+});
+
 test("the voice says dino as dyno, and the Kiki voice files are all there", () => {
   const g = loadGame();
   check(g.sayFix("You have 3 dinos! Tap one.") === "You have 3 dynos! Tap one.", "dinos not respelt");
