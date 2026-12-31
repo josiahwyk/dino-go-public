@@ -338,6 +338,16 @@ test("every habitat has battle scenery", () => {
   }
 });
 
+test("every dinosaur has a place to live in My dinos, and its kind has a picture sign", () => {
+  const g = loadGame();
+  for (const s of g.SPECIES) {
+    const land = g.LANDS.find(([type]) => type === s.type);
+    check(land && g.VALLEY[land[1]], s.id + " has no place in My dinos");
+    check(g.ICONS[s.type], s.type + " has no icon");
+    check(s.fun && s.fun.length < 95, s.id + ": the fact is missing or too long for its panel");
+  }
+});
+
 test("the voice says dino as dyno, and the Kiki voice files are all there", () => {
   const g = loadGame();
   check(g.sayFix("You have 3 dinos! Tap one.") === "You have 3 dynos! Tap one.", "dinos not respelt");

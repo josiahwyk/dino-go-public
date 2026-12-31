@@ -262,6 +262,160 @@
   font: 400 46px/1.15 var(--v-display);
 }
 
+/* ---------- My dinos ---------- */
+.pen.whole {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+}
+.vs .title b {
+  color: #a03c1c;
+}
+.land {
+  position: relative;
+  overflow: hidden;
+}
+.land + .land {
+  border-top: 5px solid var(--v-ink);
+}
+.land .v-scene {
+  position: absolute;
+  inset: 0;
+}
+.land .cells {
+  position: relative;
+  justify-content: flex-start;
+  padding-inline: 18px;
+}
+.sign {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 22px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 24px 8px;
+  font: 400 32px/1.2 var(--v-display);
+  white-space: nowrap;
+}
+.sign .ic {
+  width: 38px;
+  height: 38px;
+  --f: var(--v-grass);
+}
+.sign b {
+  font-weight: 400;
+  color: #a03c1c;
+}
+.land:first-child .sign {
+  top: 128px;
+}
+.away .art > img,
+.v-scene.away * {
+  animation-play-state: paused !important;
+}
+#book-find {
+  flex: 1;
+  font-size: 46px;
+}
+
+/* ---------- One dinosaur's page ---------- */
+.vs .title.name {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 400 46px/1.15 var(--v-display);
+}
+.title.name span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.title.name .lvstar {
+  position: relative;
+  flex: none;
+  inset: auto;
+  width: 60px;
+  height: 60px;
+}
+.title.name .lvstar b {
+  color: var(--v-ink);
+  font-size: 23px;
+}
+.side {
+  position: absolute;
+  z-index: 8;
+  bottom: 28px;
+  width: 80px;
+  height: 80px;
+  --f: var(--v-sun);
+}
+.side.l {
+  left: max(var(--edge), env(safe-area-inset-left, 0px));
+}
+.side.r {
+  right: max(var(--edge), env(safe-area-inset-right, 0px));
+}
+.pen.infos {
+  flex: none;
+  max-height: 158px; /* one row and a peek of the next, so it is clear there is more */
+  border-top: 5px solid var(--v-ink);
+  background: var(--v-dock);
+  padding-block: 18px 8px;
+}
+#sh-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 6px 12px;
+  border: 4px solid var(--v-ink);
+  border-radius: 18px;
+  background: var(--v-cream);
+  box-shadow: 0 5px 0 var(--v-ink);
+  color: var(--v-ink);
+  font-family: var(--body);
+  text-align: left;
+}
+.info .ic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  --f: var(--v-sun);
+}
+.info span {
+  min-width: 0;
+}
+.info small {
+  display: block;
+  font: 700 16px/1.2 var(--body);
+  color: #6a5f78;
+}
+.info b {
+  display: block;
+  font: 700 19px/1.2 var(--body);
+}
+.dock.bar .fact1 {
+  font: 700 28px/1.3 var(--body);
+}
+
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) {
+  #sh-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pen.infos {
+    max-height: 250px;
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   #h-dock {
     grid-template: 128px var(--say) / var(--say) minmax(0, 1fr);
@@ -331,6 +485,69 @@
   }
   #s-pick .stage {
     flex-basis: 34%;
+  }
+  .land .cells {
+    padding-inline: 6px;
+  }
+  .sign {
+    top: 14px;
+    padding: 3px 14px 5px;
+    font-size: 21px;
+    gap: 8px;
+  }
+  .sign .ic {
+    width: 26px;
+    height: 26px;
+  }
+  .land:first-child .sign {
+    top: 86px;
+  }
+  #book-find {
+    font-size: 32px;
+  }
+  .vs .title.name {
+    font-size: 28px;
+    gap: 8px;
+  }
+  .title.name .lvstar {
+    width: 42px;
+    height: 42px;
+  }
+  .title.name .lvstar b {
+    font-size: 16px;
+  }
+  .side {
+    width: 64px;
+    height: 64px;
+    bottom: 14px;
+  }
+  .pen.infos {
+    max-height: 172px;
+    padding-block: 12px 6px;
+  }
+  #sh-facts {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .info {
+    min-height: 66px;
+    padding: 4px 8px;
+    gap: 8px;
+    border-radius: 14px;
+    border-width: 3px;
+  }
+  .info .ic {
+    width: 30px;
+    height: 30px;
+  }
+  .info small {
+    font-size: 13px;
+  }
+  .info b {
+    font-size: 15px;
+  }
+  .dock.bar p.fact1 {
+    font-size: 17px;
   }
   .vs .dock.bar {
     gap: 12px;

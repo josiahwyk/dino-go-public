@@ -89,9 +89,36 @@
     </div>
   </section>
 
-  <section id="s-book" class="screen" hidden>
-    <div class="topbar"><button class="icon-btn" data-home aria-label="Home">🏠</button><h2 style="flex:1;text-align:center">My dinos <span class="count" id="b-count"></span></h2><span style="width:60px"></span></div>
-    <div class="book" id="book"></div>
+  <section id="s-book" class="screen valley vs" hidden>
+    <div class="stage">
+      <div class="pen whole" id="b-pen"><div id="book"></div></div>
+      <div class="hud">
+        <button class="v-round" data-home data-ic="home" aria-label="Home"></button>
+        <h2 class="v-panel title">My dinos <b id="b-count"></b></h2>
+      </div>
+    </div>
+    <div class="dock bar">
+      <button class="v-round say" id="book-say" data-ic="say" aria-label="Say it again"></button>
+      <button class="v-btn go" id="book-find"><i data-ic="find"></i>Find a dino!</button>
+    </div>
+  </section>
+
+  <section id="s-dino" class="screen valley vs" hidden>
+    <div class="stage" id="d-stage">
+      <div class="v-layer v-scene" aria-hidden="true"></div>
+      <div id="sh-dino"></div>
+      <div class="hud">
+        <button class="v-round" id="sh-close" data-ic="back" aria-label="Back to my dinos"></button>
+        <h2 class="v-panel title name" id="sh-name"></h2>
+      </div>
+      <button class="v-round side l" id="sh-prev" data-ic="left" aria-label="The one before"></button>
+      <button class="v-round side r" id="sh-next" data-ic="right" aria-label="The next one"></button>
+    </div>
+    <div class="pen infos"><div id="sh-facts"></div></div>
+    <div class="dock bar">
+      <button class="v-round say" id="sh-say" data-ic="say" aria-label="Say it again"></button>
+      <p class="v-panel ask1 fact1" id="sh-fact"></p>
+    </div>
   </section>
 
   <section id="s-parent" class="screen" hidden>
@@ -166,20 +193,6 @@
     </div>
   </div>
 
-  <div class="sheet-bg" id="sheet-bg" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name">
-      <div class="sheet-head">
-        <div class="art" id="sh-art"></div>
-        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
-          <h2 id="sh-name"></h2>
-          <span class="pill" id="sh-type"></span>
-        </div>
-      </div>
-      <div class="stats" id="sh-stats"></div>
-      <dl class="facts" id="sh-facts"></dl>
-      <div class="row"><button class="listen" id="sh-say">🔊 Read it to me</button><button class="big green small" id="sh-close">Close</button></div>
-    </div>
-  </div>
 </div>
 
 <script src="js/data/species.js"></script>

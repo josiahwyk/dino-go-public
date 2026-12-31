@@ -12,10 +12,19 @@ const ICONS = {
   find: '<circle class="fill" cx="20" cy="20" r="13"/><path d="m30 30 12 12" stroke-width="7"/>',
   back: '<path d="M40 24H10M22 10 8 24l14 14"/>',
   next: '<path d="M8 24h30M26 10l14 14-14 14"/>',
+  left: '<path class="fill" d="M32 8v32L10 24z"/>',
+  right: '<path class="fill" d="M16 8v32l22-16z"/>',
   ruler: '<path class="fill" d="M5 31 31 5l12 12-26 26z"/><path d="m12 24 5 5M18 18l7 7M25 11l5 5"/>',
-  leaf: '<path class="fill" d="M8 40C4 20 18 7 41 7c1 22-11 35-30 31z"/><path d="M8 41c5-11 12-18 22-24"/>',
   place:
     '<path class="fill" d="M24 44C14 32 9 25 9 18a15 15 0 0 1 30 0c0 7-5 14-15 26z"/><circle cx="24" cy="18" r="5"/>',
+  heart: '<path class="fill" d="M24 42C10 32 5 25 5 17a10 10 0 0 1 19-4 10 10 0 0 1 19 4c0 8-5 15-19 25z"/>',
+  shield: '<path class="fill" d="M24 6 9 11v12c0 10 7 16 15 19 8-3 15-9 15-19V11z"/>',
+  clock: '<circle class="fill" cx="24" cy="24" r="18"/><path d="M24 13v11l8 5"/>',
+  // what kind it is: plant-eater, meat-eater, sea reptile, flying reptile
+  plant: '<path class="fill" d="M8 40C4 20 18 7 41 7c1 22-11 35-30 31z"/><path d="M8 41c5-11 12-18 22-24"/>',
+  meat: '<path class="fill" d="M9 8h30c0 14-4 24-8 32-4-6-5-10-7-16-2 6-3 10-7 16C13 32 9 22 9 8z"/>',
+  sea: '<path class="fill" d="M24 5c9 12 14 19 14 25a14 14 0 0 1-28 0c0-6 5-13 14-25z"/><path d="M17 31c1 4 3 6 7 6"/>',
+  fly: '<path class="fill" d="M14 38a10 10 0 0 1-1-20 13 13 0 0 1 24-1 10 10 0 0 1-1 21z"/>',
   // the three moves: a quick swipe, a stomp, a big burst
   move0:
     '<path class="fill" d="M9 39C12 24 19 13 30 7c-2 11-8 22-21 32z"/><path class="fill" d="M22 41c3-10 8-17 17-21-2 9-7 16-17 21z"/>',

@@ -105,5 +105,5 @@ function art(el, sp) {
 }
 const pill = (el, sp) => {
   el.className = "pill t-" + sp.type;
-  el.textContent = TYPES[sp.type].label;
+  el.innerHTML = icon(sp.type) + TYPES[sp.type].label;
 };
