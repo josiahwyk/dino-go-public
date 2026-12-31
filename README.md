@@ -2,13 +2,23 @@
 
 A dinosaur-catching learning game I built for my kid. Wild dinos appear, you weaken them in a battle by answering maths questions, then catch them by spelling a word. Caught dinos go into a dino book with stats and facts, and they level up the more you play.
 
-It runs in the browser on an iPad or phone. No accounts, no ads, no build step.
+**[Play Dino Go](https://claude.ai/artifact/Te5KgkGw2tJm9iyCkh8PDM)** in the browser on an iPad, phone or computer. No ads, no build step, and no account needed to play.
+
+**Status: simple but complete.** Dino Go does what I set out to build, so I'm not planning big new features, though I'll still fix bugs. Next, I'm working on bringing it into a small collection of learning games.
+
+## Why I built it
+
+I wanted my kid to practise maths and spelling inside a game they'd choose to play.
+
+## Using it
+
+You're welcome to play it, learn from it and adapt it for your own family. Please don't sell it or use it commercially. The Kiki voice includes other people's work under their own licences, listed in [its notice](game/js/kiki/NOTICE.md).
 
 ## What it does
 
-- **Maths battles** follow the Australian Curriculum (v9), Year 1 and Year 2: place value, adding and taking away, skip counting, equal groups, fractions, money. There are twelve levels and the game moves up or down by itself based on how the player is going. It also tracks which kinds of question they find hardest and asks those more often.
+- **Maths battles** follow early primary maths in the Australian Curriculum (v9): place value, adding and taking away, skip counting, equal groups, fractions, money. There are twelve levels and the game moves up or down by itself based on how the player is going. It also tracks which kinds of question they find hardest and asks those more often.
 - **Spelling catches** use this week's homework words, typed in by a grown-up, plus an optional built-in word bank sorted by spelling pattern.
-- **Everything is spoken aloud**, so a child who can't read yet can still play. Every spelling word comes with a short sentence ("cat... The cat sat on the mat... cat").
+- **Everything is spoken aloud**, so a child who can't read yet can still play. Every spelling word comes with a short sentence ("cat... The cat sat on the mat... cat"). The narrator, Kiki, is a small voice model (KittenTTS) that runs on the device; the device's own voice is the fallback.
 - **Clues instead of answers.** A wrong answer shows a picture clue (number-line hops, place-value charts, counting strips) with the last step left as a "?", and the same kind of question comes back a couple of rounds later.
 - **A grown-up screen** (press and hold ⚙️) sets the words, maths level and battle length.
 - **40 dinos**, each with a standing pose and an attack pose. The art is AI-generated (Gemini) from one shared style sheet, then cut out of its background by a small Python script.
@@ -37,11 +47,12 @@ game/
   screens.css        every other screen
   js/
     data/            species, word lists, spoken sentences
+    kiki/            the Kiki voice: model, runtime and licences
     state.js         the save: defaults, loading old saves, saving
     rules.js         battle rules as plain functions (levels, damage, the super meter), no page code
     encounter.js     the state of one battle
-    maths-y1.js      Year 1 question generators
-    maths-y2.js      Year 2 question generators
+    maths-y1.js      question generators, levels 1 to 6
+    maths-y2.js      question generators, levels 7 to 12
     maths.js         picks the next question: level, review, weak spots, retries
     clues.js         the picture clues
     battle.js        the battle screen
