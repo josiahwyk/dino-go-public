@@ -76,7 +76,7 @@ All 40 dinos now have art (done 2026-10-22).
 ## D. Content and fixes
 - [x] Art for all 40 dinos (standing + attack, published as artifact v17, 2026-10-22).
 - [ ] 15 Therizinosaurus attack pose is front-on (Josiah didn't ask to redo it).
-- [ ] Dino facts in SPECIES haven't been checked against a source.
+- [x] Fun facts in SPECIES checked against Wikipedia (2026-12-31). Open: two dates that look out of date, see DECISIONS.md.
 - [ ] Check on their iPad: Year 2 fraction shapes and cent coins (shipped 2026-10-22, untested on the real device).
 - [ ] Decide whether to add 3/4 (Year 2 names only halves, quarters, eighths, so left out).
 

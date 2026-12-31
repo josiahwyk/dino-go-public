@@ -29,7 +29,15 @@ function openBook(quiet) {
   $("b-count").textContent = `${n}/40`;
   AGAIN = n ? `You have ${n} ${n === 1 ? "dino" : "dinos"}! Tap one to visit it.` : "No dinos yet. Go find one!";
   show("s-book");
-  if (quiet !== true) say(AGAIN);
+  if (quiet === true) return;
+  say(AGAIN);
+  // opens where their newest dinosaur lives, not always at the top
+  const newest = Object.keys(S.owned).sort((x, y) => (S.owned[y].t || 0) - (S.owned[x].t || 0))[0],
+    c = newest && b.querySelector(`[data-id="${newest}"]`),
+    pen = $("b-pen");
+  pen.scrollTop = c
+    ? Math.max(0, c.getBoundingClientRect().top - b.getBoundingClientRect().top - pen.clientHeight * 0.45)
+    : 0;
 }
 // A shadow they haven't caught: it wriggles and gives a clue.
 function peek(c, sp) {

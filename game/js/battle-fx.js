@@ -685,7 +685,9 @@ function celebrate(id, L) {
       },
     );
     const news = pk.lines.filter((l) => !l.startsWith("New name")).join(". ");
-    tellIt(`${evolve ? `Your ${sp.say} is now ${fullSay(sp, o)}!` : "Level up!"} ${news ? news + "." : ""} Yay!`);
+    const line = evolve ? `Your ${sp.say} is now ${fullSay(sp, o)}!` : "Level up!";
+    say(`${line} Yay!`);
+    again = `${line} ${news ? news + "." : ""}`; // what is new is only read by the replay button
     await wait(900);
     ok.classList.remove("soon");
     ok.onclick = () => {

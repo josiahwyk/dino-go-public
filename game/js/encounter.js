@@ -100,8 +100,11 @@ function drawPick() {
   $("s-pick").style.setProperty("--ground", VALLEY[SC.k].shadow);
   const pen = $("pick-grid"),
     cw = pen.clientWidth,
-    cols = Math.max(3, Math.floor(cw / 200)),
-    w = Math.floor(cw / cols);
-  fitCells([...pen.children], w, phone ? w * 1.08 : Math.min(230, w * 1.05));
+    n = pen.children.length,
+    most = Math.max(3, Math.floor(cw / 200)),
+    tall = $("p-pen").clientHeight - 34,
+    few = n <= most, // only a few dinosaurs: one row, as big as they fit
+    w = Math.floor(few ? Math.min(cw / n, 340) : cw / most);
+  fitCells([...pen.children], w, few ? Math.min(tall, w * 1.05) : phone ? w * 1.08 : Math.min(230, w * 1.05));
 }
 $("p-say").onclick = () => say(AGAIN);

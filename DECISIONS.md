@@ -2,6 +2,17 @@
 
 Design choices for the 2026-12-31 redesign, newest first.
 
+## The other screens
+- **My dinos is four places to visit** (plant-eaters, meat-eaters, sea reptiles, flying reptiles), not a table. It opens where the newest dinosaur lives.
+- **Dinosaurs not caught yet are shadows.** Tapping one gives a clue about what it ate, never its name.
+- **Each dinosaur has its own page** in place of the pop-up. Name and one fact are read aloud. Size, food, moves and scores are cards that speak when tapped.
+- **The earlier choice of less talking is kept.** Catching and levelling up say one short line. The replay button reads the fact or what is new as well.
+- **A word spelled is a dinosaur caught**, even if they tap Home while the egg is still rocking. Before, the screen jumped back to the catch.
+- **The egg fills with gold** as letters go in, replacing the ring around it.
+- **A new level shows as a number in a star**, not "Lv 5".
+- **The grown-ups' page keeps every setting and its wording.** Only its look changed.
+- **Facts:** the fun facts agree with their Wikipedia articles, apart from two that the articles neither confirm nor contradict in so many words: Brachiosaurus being taller than a three-storey building, and Therizinosaurus claws as long as an arm. Two dates (not the fun facts) look out of date and are unchanged until someone decides: Carnotaurus (game: 72 to 69 million years ago, article: 69 to 66) and Giganotosaurus (game: about 98, article: about 111 to 106 after a 2026 study).
+
 ## Battle screen
 - **Look A, "Living valley"**, picked from three mock-ups: scenery drawn with the same dark outlines as the dinosaurs.
 - **Health is a bar, with no numbers.** The numbers added reading without helping a choice. Screen readers still get them.

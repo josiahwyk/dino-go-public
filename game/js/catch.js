@@ -188,6 +188,7 @@ function keepWild() {
   }
   save();
 }
+const aOr = (name) => (/^[AEIOU](?!ta)/.test(name) ? "an" : "a"); // an Allosaurus, but a Utahraptor
 function caught() {
   const w = E.wild,
     o = S.owned[w.id],
@@ -197,13 +198,15 @@ function caught() {
   const spot = makeSpot(w),
     a = spot.querySelector(".art"),
     line = isNew ? w.fun : `Your ${w.name} got stronger! It's now level ${lvl(S.owned[w.id])}.`;
-  $("k-title").innerHTML = `${isNew ? "You caught a" : "Another"} <span>${w.name}!</span>`;
+  $("k-title").innerHTML = `${isNew ? `You caught ${aOr(w.name)}` : "Another"} <span>${w.name}!</span>`;
   $("k-dino").replaceChildren(spot);
   decorate(a, w.id, false);
   $("k-fact").textContent = line;
   show("s-caught");
-  AGAIN = `${isNew ? `You caught a ${w.say}!` : `Another ${w.say}!`} ${line.replace(w.name, w.say)}`;
-  say(AGAIN);
+  // Only the short line is spoken; the replay button reads the fact too.
+  const got = isNew ? `You caught ${aOr(w.name)} ${w.say}!` : `Another ${w.say}!`;
+  AGAIN = `${got} ${line.replace(w.name, w.say)}`;
+  say(got);
   sfx.win();
   confetti($("k-conf"));
   const up = (y, at) => ({ y, sx: 0.95, sy: 1.06, at }),
