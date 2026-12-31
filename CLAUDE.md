@@ -23,7 +23,7 @@ No build step: the game is plain files, opened in a browser.
 - docs/BACKLOG.md: open ideas and fixes. Read it before planning a new feature and tick items off when they ship. docs/DESIGN-05.md: the battle design.
 
 ## Design system: "Living valley" (redesign started 2026-12-31)
-Status: every screen is done (branch redesign-living-valley, not published, not yet tried on a real iPad). Why each choice was made: DECISIONS.md.
+Status: every screen is done and live since 2027-01-01. Not yet tried on a real iPad. Why each choice was made: DECISIONS.md.
 - Every screen is a `.stage` (scenery and dinos) above a `.dock` (buttons), inside `.valley.vs`. Its scenery is drawn by a function listed in DRAW (js/scenes.js), which runs again when the iPad is turned.
 - One `.v-btn.go` (orange) per screen: the obvious thing to press.
 - makeSpot() makes a dinosaur with its shadow, makeCell() one with its name under it (or a shadow if not caught), dress() paints the scenery.
@@ -42,6 +42,8 @@ Status: every screen is done (branch redesign-living-valley, not published, not 
 ## Live version
 Published as a claude.ai artifact (opened on their iPad): https://claude.ai/artifact/Te5KgkGw2tJm9iyCkh8PDM
 Publish game/index.html as the page with style.css, valley.css, screens.css and every js/ file in `files` (same paths), plus any changed dino art. The js/kiki/ files only need sending when they change (they are about 46 MB); if the model changes, bump `version` in kiki-manifest.json so devices fetch it again. Run the tests first.
+The redesign went live 2027-01-01 as version 1798734422-fc3d. The version before it, to go back to, is 1794414027-d632 (same game files as commit 735dee9). Republishing never touches the cloud save, but back it up (read only) first and compare after.
+On a home screen, claude.ai sets the name (the artifact's title) and the icon (from its own set, no dinosaur). The page can't change them.
 To add a dino: add it to SPECIES (js/data/species.js), put its 512px .jpg in game/dinos/, run `python3 tools/cutout.py game/dinos/NN_name.jpg`, make the attack pose, run the tests (they check both .webp files exist), and publish the new .webp files with the page.
 
 ## Gotchas
@@ -55,7 +57,7 @@ To add a dino: add it to SPECIES (js/data/species.js), put its 512px .jpg in gam
 ## Rules
 - Designed for a young child: every instruction spoken aloud (say() in sound.js: the Kiki voice, or the device's speechSynthesis until it has loaded), big buttons, difficulty adapts.
 - Battles: each round the wild dino winds up a move, they pick one of their 3 moves (1, 2 or 3 stars: easier / their level / harder question), then answer. Right = their dino hits; wrong = the wind-up lands. Every battle takes exactly S.hits right answers. Details, the super meter and fainting are in docs/GAME-RULES.md.
-- The fun facts in SPECIES were checked against Wikipedia on 2026-12-31. Two dates look out of date: see DECISIONS.md.
+- The fun facts in SPECIES were checked against Wikipedia on 2026-12-31. Two dates differ from it and stay as they are (Josiah, 2027-01-01): see DECISIONS.md.
 - Later scope: printed track cards (fill-in-the-blank words), NFC, evolution, raids, Cantonese.
-- Idea (2026-10-17): an "explore" screen before encounters, like Pokémon: they walk a little avatar around illustrated habitats (forest, swamp, beach, volcano) and rustling bushes / footprints trigger a dino matched to that habitat. Josiah liked the feel of a 2.5D pixel RPG (top-down map, wandering, boss fights). No real GPS.
+- Keep it simple but complete (Josiah, 2027-01-01). Exploring (a map to walk around) is dropped: don't plan or suggest it. See BACKLOG C1.
 - Test every layout change at iPhone size (about 428x660 visible inside the claude.ai viewer) as well as iPad.

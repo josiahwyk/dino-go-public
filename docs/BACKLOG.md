@@ -65,7 +65,7 @@ All 40 dinos now have art (done 2026-10-22).
 - [ ] B3, B5-B7 and A4-A7 are untouched.
 
 ## C. Bigger ideas (from CLAUDE.md, moved here)
-- [ ] **C1. Explore screen** (2026-10-17): before encounters they walk a little avatar around illustrated habitats (forest, swamp, beach, volcano); rustling bushes / footprints trigger a dino matched to that habitat. Josiah liked the feel of a 2.5D pixel RPG (top-down map, wandering, boss fights). No real GPS.
+- **C1. Explore screen: dropped** (Josiah, 2027-01-01). It would have been a map to walk around to find dinos. Dino Go stays simple but complete, so don't bring it back.
 - [ ] **C2. Evolution** (overlaps B4).
 - [ ] **C3. Raids / boss fights** (overlaps A5).
 - [ ] **C4. Printed track cards** (fill-in-the-blank words).
@@ -76,7 +76,7 @@ All 40 dinos now have art (done 2026-10-22).
 ## D. Content and fixes
 - [x] Art for all 40 dinos (standing + attack, published as artifact v17, 2026-10-22).
 - [ ] 15 Therizinosaurus attack pose is front-on (Josiah didn't ask to redo it).
-- [x] Fun facts in SPECIES checked against Wikipedia (2026-12-31). Open: two dates that look out of date, see DECISIONS.md.
+- [x] Fun facts in SPECIES checked against Wikipedia (2026-12-31). Two dates differ and stay as they are (Josiah, 2027-01-01), see DECISIONS.md.
 - [ ] Check on their iPad: Year 2 fraction shapes and cent coins (shipped 2026-10-22, untested on the real device).
 - [ ] Decide whether to add 3/4 (Year 2 names only halves, quarters, eighths, so left out).
 

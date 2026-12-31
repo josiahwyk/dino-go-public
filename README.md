@@ -32,7 +32,9 @@ No installs needed. The tests load the real game files into a Node sandbox with 
 ```
 game/
   index.html         the screens (markup only) and the list of scripts, in load order
-  style.css
+  style.css          page basics and question pictures
+  valley.css         the design system and the battle screen
+  screens.css        every other screen
   js/
     data/            species, word lists, spoken sentences
     state.js         the save: defaults, loading old saves, saving

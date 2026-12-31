@@ -2,6 +2,9 @@
 
 Design choices for the 2026-12-31 redesign, newest first.
 
+## Scope
+- **Simple but complete.** No exploring: walking around a map to find dinosaurs was planned, but would make the game bigger without completing it (Josiah, 2027-01-01).
+
 ## Hits: smoothness and sound
 - **Hit, whoosh, growl and roar sounds are clean notes**, not random noise, which sounded like static. The other effects and the voice are unchanged.
 - **The attack picture is ready before the hit**, so the lunge never waits for it. No animation was removed.
@@ -16,7 +19,7 @@ Design choices for the 2026-12-31 redesign, newest first.
 - **The egg fills with gold** as letters go in, replacing the ring around it.
 - **A new level shows as a number in a star**, not "Lv 5".
 - **The grown-ups' page keeps every setting and its wording.** Only its look changed.
-- **Facts:** the fun facts agree with their Wikipedia articles, apart from two that the articles neither confirm nor contradict in so many words: Brachiosaurus being taller than a three-storey building, and Therizinosaurus claws as long as an arm. Two dates (not the fun facts) look out of date and are unchanged until someone decides: Carnotaurus (game: 72 to 69 million years ago, article: 69 to 66) and Giganotosaurus (game: about 98, article: about 111 to 106 after a 2026 study).
+- **Facts:** the fun facts agree with their Wikipedia articles, apart from two that the articles neither confirm nor contradict in so many words: Brachiosaurus being taller than a three-storey building, and Therizinosaurus claws as long as an arm. Two dates (not the fun facts) differ from their articles and stay as they are (Josiah, 2027-01-01; don't ask again): Carnotaurus (game: 72 to 69 million years ago, article: 69 to 66) and Giganotosaurus (game: about 98, article: about 111 to 106 after a 2026 study).
 
 ## Battle screen
 - **Look A, "Living valley"**, picked from three mock-ups: scenery drawn with the same dark outlines as the dinosaurs.
