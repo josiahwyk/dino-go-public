@@ -1,5 +1,5 @@
 /* ---------- The battle stage: outlined scenery in layers, and where the two dinosaurs stand ---------- */
-// Each habitat (same names as SCENES) has its colours and a big thing on the skyline. Outlines are thick and dark, like the dinosaurs' own.
+// Each habitat has its colours and a big thing on the skyline. Outlines are thick and dark, like the dinosaurs' own.
 const VALLEY = {
   jungle: {
     sky: ["#5fc0dd", "#d8f3e0", "#eaf7c9"],
@@ -287,6 +287,7 @@ function makeSpot(sp, tag = "div") {
   s.className = "spot";
   s.innerHTML = '<i class="shade"></i>';
   a.className = "art";
+  a.dataset.id = sp.id;
   art(a, sp);
   s.append(a);
   return s;

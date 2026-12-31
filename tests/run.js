@@ -332,7 +332,7 @@ test("the battle knows where every dinosaur stands in its picture", () => {
 
 test("every habitat has battle scenery", () => {
   const g = loadGame();
-  for (const k of Object.keys(g.SCENES)) {
+  for (const k of ["jungle", "plains", "swamp", "beach", "volcano", "canyon", "cliffs"]) {
     check(g.VALLEY[k], k + " has no battle scenery");
     for (const p of g.VALLEY[k].props) check(g.PROP[p], `${k}: no drawing for ${p}`);
   }

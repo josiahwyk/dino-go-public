@@ -49,7 +49,7 @@ function goHome() {
     team.appendChild(b);
   });
   $("h-count").textContent = `${n}/40`;
-  setScene(Object.keys(SCENES));
+  setScene(Object.keys(VALLEY));
   show("s-home");
   [...team.children].forEach((b, i) => hopIn(b.querySelector(".art"), i % 4 < 2 ? -1 : 1, i * 110));
 }

@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="valley.css">
 <link rel="stylesheet" href="screens.css">
 
-<div id="scene" hidden aria-hidden="true"></div>
 <div id="app">
 
   <section id="s-home" class="screen valley vs" hidden>
@@ -135,8 +134,12 @@
     </div>
   </section>
 
-  <section id="s-parent" class="screen" hidden>
-    <div class="topbar"><button class="icon-btn" data-home aria-label="Home">🏠</button><h2 style="flex:1;text-align:center">Grown-up settings</h2><span style="width:60px"></span></div>
+  <section id="s-parent" class="screen valley vs" hidden>
+    <div class="hud solid">
+      <button class="v-round" data-home data-ic="home" aria-label="Home"></button>
+      <h2 class="v-panel title">Grown-up settings</h2>
+    </div>
+    <div class="pen">
     <div class="parent">
       <div class="panel">
         <h3>This week's spelling words</h3>
@@ -193,17 +196,23 @@
         <button class="plain danger" id="p-reset-yes" hidden>Yes, delete all progress</button>
       </div>
     </div>
+    </div>
   </section>
 
   <div class="flash" id="flash" hidden></div>
-  <div class="cele" id="cele" hidden role="dialog" aria-modal="true" aria-labelledby="ce-head">
-    <div class="cele-card">
-      <div class="conf" id="conf"></div>
-      <h2 id="ce-head"></h2>
-      <div class="art" id="ce-art"></div>
-      <div class="ce-title" id="ce-title"></div>
-      <ul class="ce-list" id="ce-list"></ul>
-      <button class="big" id="ce-ok">Yay!</button>
+  <div class="cele valley vs" id="cele" hidden role="dialog" aria-modal="true" aria-labelledby="ce-head">
+    <div class="stage" id="ce-stage">
+      <div class="v-layer v-scene" aria-hidden="true"></div>
+      <div class="rays" aria-hidden="true"></div>
+      <div id="ce-dino"></div>
+      <div class="v-layer front v-front" aria-hidden="true"></div>
+      <div class="conf" id="conf" aria-hidden="true"></div>
+      <h2 class="logo big-say" id="ce-head"></h2>
+    </div>
+    <div class="dock" id="ce-dock">
+      <div class="v-panel fact1"><b id="ce-title"></b><ul id="ce-list"></ul></div>
+      <button class="v-round say" id="ce-say" data-ic="say" aria-label="Say it again"></button>
+      <button class="v-btn go" id="ce-ok">Yay!</button>
     </div>
   </div>
 

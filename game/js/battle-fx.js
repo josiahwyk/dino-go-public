@@ -633,43 +633,61 @@ function celebrate(id, L) {
       oldT = titleFor(L - 1),
       evolve = !!pk.title,
       cele = $("cele"),
-      ok = $("ce-ok");
+      ok = $("ce-ok"),
+      gen = BG,
+      spot = makeSpot(sp),
+      a = spot.querySelector(".art");
+    let again = "";
+    const tellIt = (text) => say((again = text));
+    $("ce-say").onclick = () => say(again);
     $("ce-head").textContent = `Level ${L}!`;
-    art($("ce-art"), sp);
-    decorate($("ce-art"), id, true, L - 1);
+    $("ce-dino").replaceChildren(spot);
+    decorate(a, id, false, L - 1);
     $("ce-title").textContent = oldT ? `${oldT} ${sp.name}` : sp.name;
-    $("ce-list").innerHTML = "";
-    ok.hidden = true;
+    $("ce-list").innerHTML = pk.lines
+      .filter((l) => !l.startsWith("New name"))
+      .map((l) => `<li>${l}</li>`)
+      .join("");
+    $("ce-list").classList.add("soon"); // keeps its place, so nothing jumps when the words arrive
+    ok.classList.add("soon");
     $("conf").innerHTML = "";
     cele.hidden = false;
-    window.scrollTo(0, 0);
+    drawCele();
     sfx.yay();
-    say(evolve ? `Wow! Your ${oldT ? oldT + " " : ""}${sp.say} is changing!` : "Level up!");
+    tellIt(evolve ? `Wow! Your ${oldT ? oldT + " " : ""}${sp.say} is changing!` : "Level up!");
     if (evolve) {
-      const t = fig($("ce-art"));
-      await anim(
-        t,
-        [
-          { filter: "brightness(1)", scale: "1" },
-          { filter: "brightness(6) saturate(0)", scale: "1.12" },
-          { filter: "brightness(1)", scale: "1" },
-          { filter: "brightness(6) saturate(0)", scale: "1.2" },
-          { filter: "brightness(1)", scale: "1" },
-          { filter: "brightness(8) saturate(0)", scale: "1.3" },
-          { filter: "brightness(1)", scale: "1" },
-        ],
-        { duration: 2000, easing: "ease-in-out" },
-      );
+      const lit = (n, s) => ({ filter: `brightness(${n}) saturate(${n > 1 ? 0 : 1})`, scale: String(s) });
+      await anim(fig(a), [lit(1, 1), lit(6, 1.06), lit(1, 1), lit(6, 1.1), lit(1, 1), lit(8, 1.15), lit(1, 1)], {
+        duration: 2000,
+        easing: "ease-in-out",
+      });
+      if (gen !== BG) return res();
       sfx.roar();
     }
-    decorate($("ce-art"), id, true, L);
+    decorate(a, id, false, L);
     $("ce-title").textContent = fullName(sp, o);
-    $("ce-list").innerHTML = pk.lines.map((l) => `<li>${l}</li>`).join("");
+    $("ce-list").classList.remove("soon");
     confetti();
-    if (evolve) screenFlash("#fff", 0.7, 500);
-    say(evolve ? `Your ${sp.say} is now ${fullSay(sp, o)}! Yay!` : "Yay!");
+    if (evolve) screenFlash("#fff", 0.5, 500);
+    move(
+      a,
+      [
+        {},
+        { sx: 1.1, sy: 0.88, at: 0.12 },
+        { y: -40, at: 0.36 },
+        { sx: 1.1, sy: 0.88, at: 0.6 },
+        { y: -20, at: 0.8 },
+        {},
+      ],
+      {
+        duration: 1100,
+        easing: "ease-in-out",
+      },
+    );
+    const news = pk.lines.filter((l) => !l.startsWith("New name")).join(". ");
+    tellIt(`${evolve ? `Your ${sp.say} is now ${fullSay(sp, o)}!` : "Level up!"} ${news ? news + "." : ""} Yay!`);
     await wait(900);
-    ok.hidden = false;
+    ok.classList.remove("soon");
     ok.onclick = () => {
       cele.hidden = true;
       $("conf").innerHTML = "";
@@ -677,4 +695,16 @@ function celebrate(id, L) {
       res();
     };
   });
+}
+function drawCele() {
+  const st = $("ce-stage"),
+    W = st.clientWidth,
+    H = st.clientHeight,
+    phone = W < 600,
+    t = $("ce-head"),
+    top = t.offsetTop + t.offsetHeight + (phone ? 40 : 60),
+    spot = $("ce-dino").firstElementChild;
+  if (!SC) return;
+  standSpot(spot, spot.querySelector(".art").dataset.id, W / 2, H - 26, W * (phone ? 0.7 : 0.5), H - top - 26);
+  dress(st, H - Math.min(120, H * 0.28));
 }
