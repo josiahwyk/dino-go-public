@@ -128,10 +128,12 @@ function horizon(H, u) {
   const y = !$("s-catch").hidden ? feet("#c-stage") - u * 9 : H * 0.6;
   return Math.min(H * 0.8, Math.max(H * 0.3, y || H * 0.6));
 }
+const DRAW = { "s-home": () => drawHome(), "s-battle": () => drawBattle() }; // screens with their own valley scenery
 function drawScene() {
   const el = $("scene"),
-    plain = !$("s-book").hidden || !$("s-parent").hidden || !$("s-battle").hidden;
-  if (!$("s-battle").hidden) drawBattle(); // the battle has its own scenery (js/stage.js)
+    now = Object.keys(DRAW).find((id) => !$(id).hidden),
+    plain = !$("s-book").hidden || !$("s-parent").hidden || now;
+  if (now && SC) DRAW[now]();
   if (!SC || plain) {
     el.hidden = true;
     return;

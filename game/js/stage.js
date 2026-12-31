@@ -148,13 +148,15 @@ const CLOUD =
 const sprite = (body, x, y, k, cls, style = "") =>
   `<svg class="${cls}" style="left:${(x - 120 * k).toFixed(1)}px;top:${(y - 230 * k).toFixed(1)}px;width:${(240 * k).toFixed(1)}px;height:${(250 * k).toFixed(1)}px;${style}" viewBox="-120 -230 240 250">${body}</svg>`;
 
+let SKY = 0;
 // W, H: the stage. hy: where the ground starts. R: the scene's own dice, so a resize draws the same picture.
 function valleyHtml(k, W, H, hy, R) {
   const s = VALLEY[k],
     u = Math.max(0.5, Math.min(1.15, W / 1000, H / 430)),
     sw = Math.max(3, 5 * u),
     r = (a, b) => a + R() * (b - a),
-    f = (n) => n.toFixed(1);
+    f = (n) => n.toFixed(1),
+    sky = "vsky" + ++SKY; // its own name each time: two pictures can't share a gradient when one is hidden
   const wave = (y, a, n, p) => {
     const w = (W + 40) / n,
       at = (i) => f(y + Math.sin(p + i * 2.1) * a);
@@ -169,7 +171,7 @@ function valleyHtml(k, W, H, hy, R) {
     `<path d="${wave(y, a, n, r(0, 6))}" fill="${c[0]}" stroke="${c[1]}" stroke-width="${f(sw)}"/>`;
   const cx = W * 0.5,
     at = (x, y, z, body) => `<g transform="translate(${f(x)} ${f(y)}) scale(${f(z)})">${body}</g>`;
-  let b = `<defs><linearGradient id="vsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.sky[0]}"/><stop offset=".55" stop-color="${s.sky[1]}"/><stop offset=".85" stop-color="${s.sky[2]}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#vsky)"/>`;
+  let b = `<defs><linearGradient id="${sky}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.sky[0]}"/><stop offset=".55" stop-color="${s.sky[1]}"/><stop offset=".85" stop-color="${s.sky[2]}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${sky})"/>`;
   const sx = cx + r(-0.06, 0.06) * W,
     sy = hy - 235 * u;
   b += `<g fill="#fff6cf"><circle cx="${f(sx)}" cy="${f(sy)}" r="${f(92 * u)}" opacity=".5"/><circle cx="${f(sx)}" cy="${f(sy)}" r="${f(60 * u)}"/></g>`;
@@ -267,13 +269,35 @@ function stand(box, id, x, feet, maxW, maxH) {
   spot.style.top = feet - spot._h + "px";
   placeArt(box, IMG[id] ? "" : id);
 }
+// Paints the scenery on a stage. hy: where the ground starts. lap: how much of the bottom the dock covers.
+function dress(st, hy, lap = 0) {
+  const W = st.clientWidth,
+    H = st.clientHeight;
+  st.style.setProperty("--ground", VALLEY[SC.k].shadow);
+  st.querySelector(".v-scene").innerHTML = valleyHtml(SC.k, W, H, hy, seeded(SC.seed));
+  const front = st.querySelector(".v-front");
+  if (front) front.innerHTML = valleyFront(W, H - lap * 0.4);
+}
+// A dinosaur on its own patch of ground: <div or button class="spot"> with its shadow and picture inside.
+function makeSpot(sp, tag = "div") {
+  const s = document.createElement(tag),
+    a = document.createElement("div");
+  s.className = "spot";
+  s.innerHTML = '<i class="shade"></i>';
+  a.className = "art";
+  art(a, sp);
+  s.append(a);
+  return s;
+}
+const standSpot = (s, id, ...at) => stand(s.querySelector(".art"), id, ...at);
+const lapOf = (dock) => parseFloat(getComputedStyle(dock).getPropertyValue("--lap")) || 0;
 function drawBattle() {
   const st = $("arena"),
     W = st.clientWidth,
     H = st.clientHeight;
   if (!W || !E.me || !E.wild || !SC) return;
   const top = $("hud").getBoundingClientRect().bottom - st.getBoundingClientRect().top,
-    lap = parseFloat(getComputedStyle($("dock")).getPropertyValue("--lap")) || 28,
+    lap = lapOf($("dock")) || 28,
     wide = W / H > 1.45,
     feet = H - lap - Math.max(12, H * 0.035),
     room = feet - top;
@@ -291,11 +315,7 @@ function drawBattle() {
   }
   stand($("b-me"), E.me, ...me);
   stand($("b-wild"), E.wild.id, ...wild);
-  const hy = far - Math.min(46, H * 0.09),
-    s = VALLEY[SC.k];
-  st.style.setProperty("--ground", s.shadow);
-  $("v-scene").innerHTML = valleyHtml(SC.k, W, H, hy, seeded(SC.seed));
-  $("v-front").innerHTML = valleyFront(W, H - lap * 0.4);
+  dress(st, far - Math.min(46, H * 0.09), lap);
   // the "!" sits over the wild dinosaur's back, clear of its face (it looks left)
   const w = $("b-warn").style,
     sp = $("b-wild").parentElement;

@@ -33,7 +33,7 @@ Status: the battle screen is done (branch redesign-living-valley, not published)
 - Never edit the original art; make copies.
 
 ## Try it on an iPad (same Wi-Fi)
-`python3 -m http.server 8140 --directory game`, then open http://<this Mac's name>.local:8140 on the iPad. (8123 belongs to another project.) That address has its own empty save: it can't see or change the real one, which lives in the live artifact.
+`python3 tools/serve.py`, then open http://<this Mac's name>.local:8140 on the iPad (add /try to start with some made-up dinosaurs). (8123 belongs to another project.) That address has its own empty save: it can't see or change the real one, which lives in the live artifact.
 
 ## Live version
 Published as a claude.ai artifact (opened on their iPad): https://claude.ai/artifact/Te5KgkGw2tJm9iyCkh8PDM

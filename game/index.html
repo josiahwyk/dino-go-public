@@ -7,21 +7,25 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Lilita+One&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="valley.css">
+<link rel="stylesheet" href="screens.css">
 
 <div id="scene" hidden aria-hidden="true"></div>
 <div id="app">
 
-  <section id="s-home" class="screen">
-    <div class="topbar">
-      <span class="hint" id="h-hint">Grown-ups: hold ⚙️</span>
-      <button class="icon-btn" id="gear" aria-label="Grown-up settings (press and hold)">⚙️</button>
+  <section id="s-home" class="screen valley vs" hidden>
+    <div class="stage" id="h-stage">
+      <div class="v-layer v-scene" aria-hidden="true"></div>
+      <h1 class="logo">Dino Go</h1>
+      <p class="v-panel tease" id="h-tease"></p>
+      <div id="h-team"></div>
+      <div class="v-layer front v-front" aria-hidden="true"></div>
+      <span class="gear-hint" id="h-hint"></span>
+      <button class="v-round gear" id="gear" data-ic="gear" aria-label="Grown-up settings (press and hold)"></button>
     </div>
-    <div class="center">
-      <h1>Dino Go</h1>
-      <div id="h-team" class="team"></div>
-      <p class="tease" id="h-tease" hidden>Who's hiding? Tap one!</p>
-      <button class="big" id="find">Find a dino!</button>
-      <button class="big green small" id="to-book">My dinos <span id="h-count" class="count" style="color:#fff"></span></button>
+    <div class="dock" id="h-dock">
+      <button class="v-round say" id="h-say" data-ic="say" aria-label="Say it again"></button>
+      <button class="v-btn go" id="find"><i data-ic="find"></i>Find a dino!</button>
+      <button class="v-btn" id="to-book"><i data-ic="move1"></i><span>My dinos <b id="h-count"></b></span></button>
     </div>
   </section>
 
@@ -32,11 +36,11 @@
 
   <section id="s-battle" class="screen valley" hidden>
     <h2 class="sr" id="b-title"></h2>
-    <div class="arena" id="arena">
-      <div class="v-layer" id="v-scene" aria-hidden="true"></div>
+    <div class="arena stage" id="arena">
+      <div class="v-layer v-scene" aria-hidden="true"></div>
       <div class="spot" id="spot-wild"><i class="shade"></i><div class="art flip" id="b-wild"></div></div>
       <div class="spot" id="spot-me"><i class="shade"></i><div class="art" id="b-me"></div></div>
-      <div class="v-layer front" id="v-front" aria-hidden="true"></div>
+      <div class="v-layer front v-front" aria-hidden="true"></div>
       <div class="warn" id="b-warn" role="img" aria-label="Getting ready to attack" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="m50 5 10 17 17-10 1 20 19 4-13 15 12 16-20 3 1 20-18-9-9 18-10-17-17 10-1-20-19-4 13-15L4 37l20-3-1-20 18 9z"/><path class="bang" d="M50 30v24M50 68v1"/></svg></div>
       <div class="hud" id="hud">
         <button class="v-round" data-home data-ic="home" aria-label="Home"></button>

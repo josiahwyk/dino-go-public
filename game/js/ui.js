@@ -8,6 +8,14 @@ const ICONS = {
   again: '<path d="M39 24a15 15 0 1 1-5-11"/><path d="M35 5v9h-9"/>',
   star: '<path class="fill" d="m24 5 5.700 11.900 13 1.800-9.500 9 2.400 12.900L24 34.300 12.400 40.600l2.400-12.900-9.500-9 13-1.800z"/>',
   lock: '<rect class="fill" x="11" y="21" width="26" height="19" rx="4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/>',
+  gear: '<path class="fill" d="M20 5h8l1.500 6 4 1.700 5.300-3.200 5.700 5.700-3.200 5.300 1.700 4 6 1.500v0l-6 6.500-1.700 4 3.200 5.300-5.700 5.700-5.300-3.200-4 1.700L28 43h-8l-1.500-6-4-1.700-5.300 3.200-5.700-5.700 3.200-5.300L5 24l0 0 1.700-4.500-3.200-5.300 5.700-5.700 5.300 3.200 4-1.700z" transform="translate(2.400 2.400) scale(.9)"/><circle cx="24" cy="24" r="7"/>',
+  find: '<circle class="fill" cx="20" cy="20" r="13"/><path d="m30 30 12 12" stroke-width="7"/>',
+  back: '<path d="M40 24H10M22 10 8 24l14 14"/>',
+  next: '<path d="M8 24h30M26 10l14 14-14 14"/>',
+  ruler: '<path class="fill" d="M5 31 31 5l12 12-26 26z"/><path d="m12 24 5 5M18 18l7 7M25 11l5 5"/>',
+  leaf: '<path class="fill" d="M8 40C4 20 18 7 41 7c1 22-11 35-30 31z"/><path d="M8 41c5-11 12-18 22-24"/>',
+  place:
+    '<path class="fill" d="M24 44C14 32 9 25 9 18a15 15 0 0 1 30 0c0 7-5 14-15 26z"/><circle cx="24" cy="18" r="5"/>',
   // the three moves: a quick swipe, a stomp, a big burst
   move0:
     '<path class="fill" d="M9 39C12 24 19 13 30 7c-2 11-8 22-21 32z"/><path class="fill" d="M22 41c3-10 8-17 17-21-2 9-7 16-17 21z"/>',
@@ -37,3 +45,8 @@ function fitBox(box, inner, max = 1.3, min = 0.4) {
   }
   inner.style.transform = `translate(-50%, -50%) scale(${z.toFixed(2)})`;
 }
+
+// Every big button answers a tap with a sound straight away (its press-down movement is in the styles).
+document.addEventListener("click", (e) => {
+  if (e.target.closest && e.target.closest(".v-btn, .v-card, .v-round, .mystery")) sfx.tap();
+});

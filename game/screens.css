@@ -1,0 +1,225 @@
+/* Every screen except the battle, built from the shared pieces in valley.css: a stage with scenery on top, a dock with the buttons below.
+   The replay button is always bottom left. Home (or back) is always top left. */
+.vs {
+  --edge: 28px;
+  --home: 88px;
+  --say: 112px;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  gap: 0;
+  overflow: hidden;
+  background: var(--v-dock);
+  color: var(--v-ink);
+}
+.vs .stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.vs .dock {
+  --lap: 0px;
+  height: auto;
+  padding-top: 24px;
+  align-items: stretch;
+}
+.vs .dock .say {
+  width: var(--say);
+  height: var(--say);
+}
+.vs button.spot {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+/* The one style of word button. .go is the one obvious thing to press. */
+.v-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 88px;
+  padding: 8px 28px;
+  border: var(--v-line) solid var(--v-ink);
+  border-radius: 26px;
+  background: var(--v-cream);
+  box-shadow: 0 var(--v-drop) 0 var(--v-ink);
+  color: var(--v-ink);
+  font-family: var(--v-display);
+  font-size: 34px;
+  line-height: 1.05;
+  transition:
+    transform 0.09s,
+    box-shadow 0.09s;
+}
+.v-btn:active,
+.v-card:active {
+  transform: translateY(5px) scale(0.98);
+  box-shadow: 0 2px 0 var(--v-ink);
+}
+.v-btn.go {
+  background: var(--v-hot);
+  color: #fff;
+  font-size: 52px;
+  text-shadow: 0 3px 0 var(--v-ink);
+  -webkit-text-stroke: 6px var(--v-ink);
+  paint-order: stroke fill;
+}
+.v-btn i {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  --f: var(--v-sun);
+}
+.v-btn.go i {
+  color: var(--v-ink);
+}
+
+/* ---------- Home ---------- */
+#h-dock {
+  grid-template: var(--say) / var(--say) minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-areas: "say find book";
+}
+#find {
+  grid-area: find;
+}
+#to-book {
+  grid-area: book;
+}
+#to-book b {
+  display: block;
+  font-weight: 400;
+  color: #a03c1c;
+}
+.logo {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: calc(env(safe-area-inset-top, 0px) + 18px);
+  text-align: center;
+  font: 400 clamp(76px, 13vw, 132px) / 1 var(--v-display);
+  letter-spacing: 0.02em;
+  color: var(--v-sun);
+  -webkit-text-stroke: 16px var(--v-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 9px 0 var(--v-ink);
+}
+.vs .tease {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  translate: -50% 0;
+  top: calc(env(safe-area-inset-top, 0px) + clamp(76px, 13vw, 132px) + 40px);
+  margin: 0;
+  padding: 4px 26px 6px;
+  font: 700 28px/1.3 var(--body);
+  color: var(--v-ink);
+  white-space: nowrap;
+}
+.gear {
+  position: absolute;
+  z-index: 9;
+  right: max(var(--edge), env(safe-area-inset-right, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 22px);
+  width: 72px;
+  height: 72px;
+  --f: #cfc6d8;
+}
+.gear-hint {
+  position: absolute;
+  z-index: 9;
+  right: calc(max(var(--edge), env(safe-area-inset-right, 0px)) - 10px);
+  top: calc(env(safe-area-inset-top, 0px) + 108px);
+  width: 110px;
+  text-align: center;
+  font: 700 17px/1.2 var(--body);
+}
+.vs .mystery {
+  position: absolute;
+  width: auto;
+  animation: none;
+}
+.vs .mystery .art img {
+  filter: brightness(0) opacity(0.82);
+}
+.vs .mystery .qm {
+  z-index: 6;
+  border: var(--v-line) solid var(--v-ink);
+  background: var(--v-sun);
+  box-shadow: none;
+  color: var(--v-ink);
+  font: 400 clamp(34px, 6vw, 56px) / 1 var(--v-display);
+  animation: v-star 2.6s ease-in-out infinite;
+}
+.vs .mystery:nth-child(2n) .qm {
+  animation-delay: -1.3s;
+}
+.vs .mystery:active .art {
+  scale: 0.94;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #h-dock {
+    grid-template: 128px var(--say) / var(--say) minmax(0, 1fr);
+    grid-template-areas: "find find" "say book";
+  }
+  .v-btn.go {
+    font-size: 60px;
+  }
+}
+@media (max-width: 600px) {
+  .vs {
+    --edge: 12px;
+    --home: 64px;
+    --say: 68px;
+  }
+  .vs .dock {
+    padding-top: 14px;
+  }
+  .v-btn {
+    min-height: 64px;
+    border-radius: 18px;
+    padding: 4px 12px;
+    font-size: 24px;
+    gap: 10px;
+  }
+  .v-btn.go {
+    font-size: 40px;
+    -webkit-text-stroke-width: 5px;
+  }
+  #h-dock {
+    grid-template-rows: 80px var(--say);
+  }
+  #to-book b {
+    display: inline;
+  }
+  .logo {
+    -webkit-text-stroke-width: 11px;
+    text-shadow: 0 6px 0 var(--v-ink);
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    font-size: 66px;
+  }
+  .vs .tease {
+    top: calc(env(safe-area-inset-top, 0px) + 86px);
+    padding: 1px 16px 3px;
+    font-size: 20px;
+  }
+  .gear {
+    width: 64px;
+    height: 64px;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+  }
+  .gear-hint {
+    top: calc(env(safe-area-inset-top, 0px) + 80px);
+    width: 84px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs .mystery .qm {
+    animation: none;
+  }
+}

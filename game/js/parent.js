@@ -6,7 +6,7 @@ gear.addEventListener("pointerdown", () => {
 });
 ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => gear.addEventListener(ev, () => clearTimeout(holdT)));
 gear.onclick = () => {
-  $("h-hint").textContent = "Grown-ups: press and hold ⚙️ for 1 second";
+  $("h-hint").textContent = "Grown-ups: press and hold";
 };
 [1, 2].forEach((y) => {
   const g = document.createElement("optgroup");

@@ -4,8 +4,10 @@ const fig = (box) =>
   box.firstElementChild && !box.firstElementChild.classList.contains("lvbadge")
     ? box.firstElementChild
     : box.querySelector("img,.ph") || box; // the picture (or placeholder card) inside an .art box
+// The stage on screen now: effects are drawn on it, whichever screen it belongs to.
+const stageNow = () => document.querySelector(".screen:not([hidden]) .stage") || $("arena");
 function center(el) {
-  const a = $("arena").getBoundingClientRect(),
+  const a = stageNow().getBoundingClientRect(),
     r = (el.parentElement.classList.contains("spot") ? el.parentElement : el).getBoundingClientRect();
   return { x: r.left - a.left + r.width / 2, y: r.top - a.top + r.height / 2, h: r.height };
 }
@@ -15,7 +17,7 @@ function fx(cls, x, y, html = "") {
   d.style.left = x + "px";
   d.style.top = y + "px";
   d.innerHTML = html;
-  $("arena").appendChild(d);
+  stageNow().appendChild(d);
   return d;
 }
 const pop = (d, k, o) => anim(d, k, o).then(() => d.remove());
@@ -67,7 +69,7 @@ function reach(from, to) {
 }
 // Arrives in two hops from off the side of the screen.
 function hopIn(box, side, delay = 0) {
-  const w = $("arena").clientWidth * 0.55 * side;
+  const w = stageNow().clientWidth * 0.55 * side;
   return move(
     box,
     [

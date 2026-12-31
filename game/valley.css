@@ -1,4 +1,4 @@
-/* Design system, "Living valley" (chosen 2026-12-31). The battle uses it now; the other screens move over next.
+/* Design system, "Living valley" (chosen 2026-12-31). Shared pieces and the battle are here; the other screens are in screens.css.
    Ink outlines like the dinosaurs' own. One panel (.v-panel), one round button (.v-round), one icon set (js/ui.js).
    Lilita One for numbers and short shouts, Andika for anything they read. */
 :root {
@@ -151,7 +151,7 @@
 }
 
 /* The two dinosaurs. A .spot is sized to the dinosaur itself (js/stage.js), feet on its bottom edge. */
-#s-battle .spot {
+.valley .spot {
   position: absolute;
   margin: 0;
   max-width: none;
@@ -160,7 +160,7 @@
 #s-battle #spot-me {
   z-index: 5;
 }
-#s-battle .spot::before {
+.valley .spot::before {
   content: none;
 }
 .shade {
@@ -172,15 +172,15 @@
   border-radius: 50%;
   background: var(--ground, #0003);
 }
-#s-battle .art {
+.valley .spot .art {
   position: absolute;
   max-width: none;
   display: block;
   isolation: auto;
   filter: none;
 }
-#s-battle .art > img,
-#s-battle .art > .ph {
+.valley .spot .art > img,
+.valley .spot .art > .ph {
   transform-origin: var(--ox, 50%) var(--oy, 90%);
   animation: v-breathe 3s ease-in-out infinite;
   will-change: translate, rotate, scale;
@@ -194,23 +194,23 @@
   }
 }
 /* Level 5 glows, level 10 glows gold: a bright ring on the ground and a few sparkles, not a blur over the scenery */
-#s-battle .art.aura5::before,
-#s-battle .art.aura10::before {
+.valley .spot .art.aura5::before,
+.valley .spot .art.aura10::before {
   content: none;
 }
-#spot-me:has(.aura5) .shade,
-#spot-me:has(.aura10) .shade {
+.spot:has(.aura5) .shade,
+.spot:has(.aura10) .shade {
   outline: 5px solid var(--ring, #fff);
   outline-offset: 3px;
 }
-#spot-me:has(.aura5) {
+.spot:has(.aura5) {
   --ring: #d8ff8f;
 }
-#spot-me:has(.aura10) {
+.spot:has(.aura10) {
   --ring: var(--v-sun);
 }
-#s-battle .art.aura5::after,
-#s-battle .art.aura10::after {
+.valley .spot .art.aura5::after,
+.valley .spot .art.aura10::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -223,7 +223,7 @@
     radial-gradient(circle at 10% 70%, #fff 0 4px, transparent 5px);
 }
 /* getting ready to attack: rocks back on its heels, again and again, with no countdown */
-#s-battle .art.winding {
+.valley .spot .art.winding {
   transform-origin: var(--ox, 50%) var(--oy, 90%);
   animation: v-wind 1.5s ease-in-out infinite;
 }
@@ -271,7 +271,7 @@
     transform: rotate(5deg) scale(1.14);
   }
 }
-#s-battle .spot.shielded::after {
+.valley .spot.shielded::after {
   inset: -7% -5% -4%;
   z-index: 3;
   border: 5px solid #fff;
@@ -698,7 +698,7 @@
 }
 
 /* Words and numbers that pop up in a fight */
-#s-battle .fx {
+.valley .fx {
   z-index: 12;
 }
 .valley .callout {
@@ -882,11 +882,11 @@
   .sway,
   .v-cloud,
   .v-smoke,
-  #s-battle .art > img,
-  #s-battle .art > .ph,
-  #s-battle .art.winding,
-  #s-battle .art.aura5::after,
-  #s-battle .art.aura10::after,
+  .valley .spot .art > img,
+  .valley .spot .art > .ph,
+  .valley .spot .art.winding,
+  .valley .spot .art.aura5::after,
+  .valley .spot .art.aura10::after,
   #s-battle .warn,
   .hud .pips .cb.hot .ic.on,
   .valley .choices button {
