@@ -2,6 +2,11 @@
 
 Design choices for the 2026-12-31 redesign, newest first.
 
+## Hits: smoothness and sound
+- **Hit, whoosh, growl and roar sounds are clean notes**, not random noise, which sounded like static. The other effects and the voice are unchanged.
+- **The attack picture is ready before the hit**, so the lunge never waits for it. No animation was removed.
+- **Cut-off speech fades out** over a few hundredths of a second, so it doesn't click.
+
 ## The other screens
 - **My dinos is four places to visit** (plant-eaters, meat-eaters, sea reptiles, flying reptiles), not a table. It opens where the newest dinosaur lives.
 - **Dinosaurs not caught yet are shadows.** Tapping one gives a clue about what it ate, never its name.

@@ -1,6 +1,12 @@
 /* ---------- Sound + voice ---------- */
 let AC = null,
   VOICE = null;
+// One sound output for everything. "balanced" keeps a little more sound ready than the default, so a busy device
+// is less likely to crackle; the extra delay is far too short to notice.
+function audio() {
+  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "balanced" });
+  return AC;
+}
 // The voice: the first English voice the device has, Australian first (the original Karen on iPhone and iPad).
 function pickVoice() {
   try {
@@ -57,13 +63,14 @@ function startKiki() {
 const kikiText = {};
 function kikiPlay(samples, rate) {
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    audio();
     if (AC.state !== "running") AC.resume();
     const buf = AC.createBuffer(1, samples.length, rate);
     buf.getChannelData(0).set(samples);
     const src = AC.createBufferSource();
     src.buffer = buf;
-    src.connect(AC.destination);
+    src.vol = AC.createGain();
+    src.connect(src.vol).connect(AC.destination);
     const at = Math.max(AC.currentTime, kikiNext ? kikiNext + 0.2 : 0);
     src.start(at);
     kikiNext = at + buf.duration;
@@ -84,7 +91,10 @@ function stopSpeech() {
   kikiNext = 0;
   for (const s of kikiSrc)
     try {
-      s.stop();
+      // fades over a few hundredths of a second: stopping dead makes a click
+      const t = AC.currentTime;
+      s.vol.gain.setTargetAtTime(0, t, 0.008);
+      s.stop(t + 0.05);
     } catch (e) {}
   kikiSrc = [];
 }
@@ -112,7 +122,7 @@ function deviceSay(text, queue) {
 }
 function tone(freqs, dur = 0.12, type = "triangle", gap = 0.09) {
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    audio();
     const t0 = AC.currentTime;
     freqs.forEach((f, i) => {
       const o = AC.createOscillator(),
@@ -130,45 +140,24 @@ function tone(freqs, dur = 0.12, type = "triangle", gap = 0.09) {
     console.warn("Dino Go:", e);
   }
 }
-function noise(dur, freq, to, vol = 0.35, q = 0.9) {
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const t0 = AC.currentTime,
-      n = Math.floor(AC.sampleRate * dur),
-      buf = AC.createBuffer(1, n, AC.sampleRate),
-      d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    const s = AC.createBufferSource(),
-      f = AC.createBiquadFilter(),
-      g = AC.createGain();
-    s.buffer = buf;
-    f.type = "bandpass";
-    f.Q.value = q;
-    f.frequency.setValueAtTime(freq, t0);
-    if (to) f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
-    g.gain.value = vol;
-    s.connect(f).connect(g).connect(AC.destination);
-    s.start(t0);
-  } catch (e) {
-    console.warn("Dino Go:", e);
-  }
-}
 const sfx = {
   tap: () => tone([520], 0.07),
   good: () => tone([660, 880]),
   bad: () => tone([220, 180], 0.18, "square"),
   win: () => tone([523, 659, 784, 1046], 0.18),
   catch: () => tone([784, 988, 1175, 1568], 0.2),
-  whoosh: () => noise(0.28, 500, 2600, 0.25),
+  // Hits, whooshes and roars are plain falling or rising notes. They used to be made of random noise, which sounded
+  // like static on a small speaker.
+  whoosh: () => sweep(240, 620, 0.24, "sine", 0.14),
   hit: () => {
-    noise(0.22, 160, 60, 0.7, 0.7);
-    tone([110, 60], 0.2, "sine", 0.03);
+    sweep(300, 85, 0.24, "sine", 0.5);
+    sweep(620, 190, 0.09, "triangle", 0.2);
   },
   block: () => tone([880, 660], 0.1, "triangle", 0.05),
 };
 function sweep(f0, f1, dur, type = "sawtooth", vol = 0.2) {
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    audio();
     const t0 = AC.currentTime,
       o = AC.createOscillator(),
       g = AC.createGain();
@@ -187,14 +176,14 @@ function sweep(f0, f1, dur, type = "sawtooth", vol = 0.2) {
 }
 Object.assign(sfx, {
   growl: () => {
-    sweep(150, 70, 0.5, "sawtooth", 0.1);
-    noise(0.4, 300, 120, 0.12);
+    sweep(190, 110, 0.5, "triangle", 0.2);
+    sweep(285, 165, 0.45, "sine", 0.08);
   },
   stop: () => tone([520, 780, 1040], 0.1, "triangle", 0.07),
-  charge: () => sweep(120, 900, 0.7, "sawtooth", 0.1),
+  charge: () => sweep(150, 900, 0.7, "triangle", 0.16),
   roar: () => {
-    sweep(180, 50, 0.9, "sawtooth", 0.26);
-    noise(0.8, 500, 90, 0.5, 0.6);
+    sweep(260, 90, 0.9, "triangle", 0.32);
+    sweep(390, 135, 0.8, "sine", 0.14);
   },
   combo: (n) => tone([523 + n * 50, 659 + n * 50], 0.1, "triangle", 0.07),
   yay: () => tone([523, 659, 784, 1046, 1318], 0.16, "triangle", 0.1),
@@ -203,7 +192,7 @@ document.addEventListener(
   "pointerdown",
   () => {
     try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      audio();
       if (AC.state === "suspended") AC.resume();
     } catch (e) {
       console.warn("Dino Go:", e);

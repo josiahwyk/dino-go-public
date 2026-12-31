@@ -73,13 +73,16 @@ const src = (id) => IMG[id] || (BUILTIN.has(id) ? "dinos/" + id + ".webp?v=" + A
 const hasArt = (id) => !!src(id);
 // Attack pose shown during a lunge (built-in art only; uploaded pictures keep their one pose)
 const atkSrc = (id) => (!IMG[id] && BUILTIN.has(id) ? "dinos/" + id + "_attack.webp?v=" + ART_V : null);
-const ATK_OK = new Set(); // poses that have finished loading
+const ATK_OK = new Map(); // poses ready to show. The picture itself is kept, so it is not fetched or unpacked again mid-hit
 function preloadAtk(id) {
   const a = atkSrc(id);
   if (!a || ATK_OK.has(id)) return;
   const i = new Image();
-  i.onload = () => ATK_OK.add(id);
   i.src = a;
+  i.decode().then(
+    () => ATK_OK.set(id, i),
+    (e) => console.warn("Dino Go:", id, e),
+  );
 }
 
 function art(el, sp) {

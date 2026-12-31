@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Serves the game on the home Wi-Fi so it can be tried on an iPad: python3 tools/serve.py [folder] [port]
 
-Browsers are told never to keep old copies. The page also asks for each script and style by a name that
+Browsers are told never to keep a copy of the page. It asks for each script and style by a name that
 changes when the file does (style.css?v=...), so a copy a browser kept from before can't get mixed in.
 /try fills an EMPTY save at this address with some made-up dinosaurs (never one that has any), then opens the game.
 """
@@ -38,7 +38,10 @@ def fresh_index():
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store")
+        # a file asked for by version never changes under that name, so it can be kept (a picture must not be
+        # fetched again in the middle of a hit)
+        keep = "?v=" in self.path
+        self.send_header("Cache-Control", "max-age=31536000, immutable" if keep else "no-store")
         super().end_headers()
 
     def do_GET(self):
